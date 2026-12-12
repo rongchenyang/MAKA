@@ -1,0 +1,161 @@
+ory. Envelope widening is a warning
+flag. It reduces confidence in applying aggressive offsets at those locations and instead favors bounded compensation,
+increased inspection frequency, or earlier tool-change thresholds. This drift and variability analysis therefore provides
+the gating logic that prevents MAKA from over-correcting regions where the process is no longer stable.
+In addition to producing numeric recommendations, MAKA is designed to provide explanations that a process
+engineer can audit. Table 7 illustrates this interpretability pathway. The agent takes a deflection trend summary
+and retrieves supporting causal relationships from the machining KG to produce a mechanism-level narrative for
+why deformation occurs. The retrieved factors include cutting deformation as the primary mechanism, sensitivity
+to cutting-force dynamics, low stiffness due to thin-walled cantilever geometry, stress concentration near clamping
+heads, and interactions between speed and wear. These factors justify why parameter tuning is a plausible corrective
+lever when deformation dominates, and they also highlight conditions under which the same parameter changes could
+increase risk, including higher wear rates or reduced stability margin. This makes the resulting compensation plan less
+15
+Physics-Grounded Agents for Trustworthy Manufacturing
+0.00501 0.00053 0.00419 0.00240 0.00089 0.00441
+0.00089 0.00010 0.00038 0.00066 0.00027 0.00086
+SFM:240Feed/tooth: 0.0007Spindle Speed: 3667 (rpm) Feed rate: 15.4 ipm
+SFM:60Feed/tooth: 0.0041 Spindle Speed: 917 (rpm) Feed rate: 22.8 ipm
+a)
+b)
+Force Calculation
+Location Pt: 1
+Inspection Pt: 4
+Force Calculation
+Location Pt: 2
+Inspection Pt: 3
+Force Calculation
+Location Pt: 3
+Inspection Pt: 2
+Force Calculation
+Location Pt: 4
+Inspection Pt: 17
+Force Calculation
+Location Pt: 5
+Inspection Pt: 18
+Force Calculation
+Location Pt: 6
+Inspection Pt: 19
+c)
+Figure 7: Deflection results. (a) The location where force calculations are applied. (b) Blade deflection for a spindle
+speed of 917 rpm and feed rate of 22.8 ipm. (c) Blade deflection for a spindle speed of 3667 rpm and feed rate of
+15.4 ipm.
+of a black box because the system attaches physical and empirical rationale that explains why a given corrective action
+is being proposed.
+Taken together, the deflection screening, drift and variability bounding, and KG-grounded explanations provide the
+evidence needed to justify staged compensation rather than a single monolithic correction. Toolpath updates are most
+effective when the observed error is spatially consistent and aligns with kinematic or path-tracking signatures. Parameter
+updates are most effective when the digital twin indicates high compliance sensitivity and the inspection error topology
+matches predicted deformation hot spots. Wear-aware bounding becomes critical when drift and variability indicate
+evolving behavior that would otherwise cause over-correction. This staged structure is reflected in the subsequent
+compensation verification (Figure 8), where successive steps reduce predicted deviation magnitude from the 10−2 in
+range toward the 10−3 in level by targeting distinct contributors in sequence, while using drift and variability as a
+safeguard against applying aggressive offsets in unstable regions.
+6 Conclusion
+This paper introduces the multi agent knowledge analysis (MAKA) framework as a physics-grounded, LLM-driven
+decision-support layer for CNC manufacturing, in which a Central agent, Analysis agent, Knowledge Graph agent,
+and Critic agent translate natural language intent into verifiable tool use, evidence-linked retrieval, and risk-aware
+recommendations suitable for human approval prior to downstream CAM implementation. The architectural separation
+of intent routing, deterministic computation, knowledge retrieval, and verification is designed to support human–AI
+symbiosis in high-stakes manufacturing by reducing the cognitive burden of multimodal data synthesis while preserving
+auditability, bounded action, and provenance.
+16
+Physics-Grounded Agents for Trustworthy Manufacturing
+Table 5: Example of analyzing simulation results using the MAKA framework.
+Execution (CLI)
+Central Agent - What would you like to do
+> analyze the simulation results and give the process parameters with the lowest deviation and then list any potential
+considerations when using these parameters ’./data/Simulation_results.png’
+Model analysis
+Final answer
+Based on the simulation results shown in the image, the process parameters with the lowest deviation, meaning the smallest displacement magnitude, are as follows.
+Top Row (SFM 60)
+•Feed per tooth0.0041
+•Spindle Speed917 rpm
+•Feed Rate22.8 ipm
+•Lowest Displacement0.00089 (seen in the 5th image from the left)
+Bottom Row (SFM 240)
+•Feed per tooth0.0007
+•Spindle Speed3667 rpm
+•Feed Rate15.4 ipm
+•Lowest Displacement0.00010 (seen in the 2nd image from the left)
+ConclusionThe parameters in thebottom row (SFM 240), specificallyFeed per tooth 0.0007, Spindle Speed 3667 rpm, Feed Rate 15.4 ipm, result in the lowest
+overall displacement magnitude (0.00010), indicating the most stable simulation outcome.
+Potential considerations when using these parameters
+1.Tool wear and life.Operating at higher SFM and spindle speed increases heat and can accelerate wear.
+2.Machine tool capability.Ensure the machine can sustain the spindle speed and feed without vibration.
+3.Material removal rate.Higher SFM changes MRR. Manage chip load and cutting forces accordingly.
+4.Surface finish.Lower deflection does not guarantee better finish. Verify with roughness checks.
+5.Coolant requirements.Higher cutting speeds may require more aggressive cooling.
+6.Process stability.Higher-speed regimes may be more chatter-sensitive if the system is not tuned.
+In the rotor blade case study, MAKA reliably orchestrated domain tools to align scan-based inspection deviations
+and virtual machining outputs at common inspection keys and to construct a physically interpretable decomposition
+consistent with the updated methodology. Specifically, pathing deviation was obtained from Run MyVirtual Machine
+projections, systematic evolution across parts was captured through a drift-based wear proxy estimated from multi-part
+inspection sequences, and the remaining systematic term was treated as a residual compliance contribution rather than
+being uniquely attributed to deflection. A variability proxy was also computed to characterize instability and to inform
+conservative recommendation and escalation when confidence was insufficient. This tool-grounded decomposition
+reproduces the structure of expert workflows while making the assumptions explicit and inspectable by the human
+operator and by the Critic agent verification gate.
+Beyond the case study demonstration, controlled ablations show that MAKA’s multi-agent decomposition is necessary
+for reliable performance once tasks require compositional tool use. In the multi-agent versus single-LLM evaluation,
+single-LLM baselines performed competitively on L1 queries that require only one tool call, but their performance
+degraded as soon as questions required dependent tool chains. MAKA delivered substantially larger gains on L2 and L3
+17
+Physics-Grounded Agents for Trustworthy Manufacturing
+Table 6: Example of analyzing tool wear results using the MAKA framework.
+Execution (CLI)
+Central Agent - What would you like to do
+> analyze the tool wear percentage ranges and explain what can be shown by the plot (parts 4 to 20)
+Model analysis
+Wear percentage envelope metrics are computed and displayed for the selected part window. All values are calculated and non-NULL.
+Final answer
+Based on the plot titled “Tool Wear % (Min/Max) by Inspection Pair”, here is what can be inferred.
+1.What is being summarized
+• The vertical axis represents a normalized wear indicator expressed as a percentage contribution relative to the local deviation baseline used in the
+analysis.
+• The horizontal axis lists inspection pair keys (for example “2+17” and “3+18”) that correspond to fixed locations on the blade where multi-part
+deviations were tracked.
+2.How the two series should be interpreted under the drift and variability methodology
+• The two curves can be interpreted as an envelope over the evaluated part window that summarizes systematic evolution across parts.
+• The separation between the curves provides an empirical indication of instability because a widening envelope implies that deviation evolution is
+not explained by a single tightly bounded drift trajectory.
+3.Key trends visible in the plot
+• Drift envelope growth.The envelope generally increases moving from left to right, indicating larger systematic evolution at later inspection
+locations.
+• Instability signature.The gap between the envelope bounds becomes larger for later pairs, consistent with increasing process instability or
+unmodeled variation.
+• Peak location.The largest envelope values occur near inspection pair “15+30”, suggesting a wear-sensitive region for tighter monitoring or
+conservative offset bounds.
+Summary.The plot summarizes a drift-based wear envelope across inspection pairs and indicates where envelope widening suggests instability, supporting maintenance
+thresholds and conservative compensation decisions.
+queries, including uplifts up to 87.5% on L2 and at least 32% on L3, where failures are dominated by orchestration errors
+rather than missing domain knowledge. These results indicate that separating intent routing, deterministic computation,
+and stateful multi-step execution is not an implementation convenience. It directly reduces invalid argument bindings,
+incorrect call ordering, and intermediate-state loss, which are precisely the failure modes that make single-agent tool
+use brittle in manufacturing decision-support settings.
+Critic and knowledge graph ablations further clarify why additional specialized agents are required to make this
+structure robust and trustworthy under realistic orchestration noise. Under controlled routing degradation, critic-enabled
+runs increased mean tool-selection F1 from 0.2919 to 0.6697 across models and achieved full recovery on 61.19% of
+degraded trials, demonstrating that explicit verification and repair is critical for preventing early routing faults from
+propagating into unusable or unsafe outputs. Similarly, knowledge graph grounding produced consistent improvements
+in quantitative machining answers, raising mean open-ended score from 0.3462 to 0.4736 and mean multiple-choice
+accuracy from 0.4733 to 0.5733, while adding a predictable latency overhead that remains negligible relative to
+machining cycle times. Taken together, these ablations show that the additional agents are not optional performance
+enhancements but explicit reliability mechanisms. Multi-agent orchestration provides the structure needed for correct
+tool chaining, the critic provides a recovery layer under missing or degraded dependencies, and the knowledge graph
+18
+Physics-Grounded Agents for Trustworthy Manufacturing
+Table 7: Example of using a knowledge graph to explain rotor blade deflection.
+Execution (CLI)
+Central Agent - What would you like to do
+> causes of this deflection for the rotor blade
+Model analysis (KG-enhanced)
+Based on the retrieved knowledge and the analysis summary, the primary cause of rotor blade deflection iscutting deformation, which directly leads to the final
+deformation of the blade. This deformation is influenced by several factors.
+1. Cutting force frequency.Deflection increases significantly when the cutting force frequency exceeds 1500 Hz. At frequencies between 800 and 1500 Hz,
+the deformation is relatively small.
+2. Blade structure.The blade’s complex structure, including its thin-walled body, free surface, and large curvature changes, makes it susceptible to
+deformation. Its stiffness is low due to its cantilever beam structure.
+3.Stress distribution.Stress is higher near the clamping heads, which can lead to localized deformation or stress concentration.
+4. Rotational speed and tool wear.While increasing rotational speed slightly

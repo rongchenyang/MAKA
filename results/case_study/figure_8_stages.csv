@@ -1,0 +1,5 @@
+stage,repro_max_in,repro_mean_in,repro_order_of_magnitude,paper_colorbar_max_in,removed_by,action
+Baseline,0.020507,0.010839,-2,0.03,rb_compute_average,inspection deviation s_k relative to the nominal CAD surface
+Corrected Pathing Deviation,0.017656,0.007242,-3,0.012,rb_compute_pathing_dev,toolpath update removes the path-tracking component p_k = v_k / 2
+Reduced Deflection,0.008631,0.003985,-3,0.008,rb_compute_residual_systematic,parameter tuning towards the twin's low-compliance set removes c_k
+Tool Wear Compensated,0.002096,0.001286,-3,0.0015,rb_compute_process_variability,bounded drift offsets t_k remove w_k^d; the dispersion w_k^eps is not compensable

@@ -1,0 +1,93 @@
+{
+ "protocol": "tool_use",
+ "profile": "Qwen3-VL-8b",
+ "n_trials": 150,
+ "summary": [
+  {
+   "level": "L1",
+   "mode": "single_shot",
+   "n": 25,
+   "pass_rate_pct": 80.0,
+   "mean_tool_f1": 0.88,
+   "mean_recall": 0.88,
+   "escalations": 0,
+   "mean_turns": 1.0,
+   "mean_runtime_s": 0.0015253120003035291
+  },
+  {
+   "level": "L1",
+   "mode": "maka",
+   "n": 25,
+   "pass_rate_pct": 100.0,
+   "mean_tool_f1": 0.9866666666666666,
+   "mean_recall": 1.0,
+   "escalations": 0,
+   "mean_turns": 1.68,
+   "mean_runtime_s": 0.002814435999607667
+  },
+  {
+   "level": "L2",
+   "mode": "single_shot",
+   "n": 25,
+   "pass_rate_pct": 24.0,
+   "mean_tool_f1": 0.9866666666666667,
+   "mean_recall": 0.98,
+   "escalations": 0,
+   "mean_turns": 1.0,
+   "mean_runtime_s": 0.0020052919993759134
+  },
+  {
+   "level": "L2",
+   "mode": "maka",
+   "n": 25,
+   "pass_rate_pct": 76.0,
+   "mean_tool_f1": 0.96,
+   "mean_recall": 0.96,
+   "escalations": 3,
+   "mean_turns": 1.88,
+   "mean_runtime_s": 0.0045219119999092075
+  },
+  {
+   "level": "L3",
+   "mode": "single_shot",
+   "n": 25,
+   "pass_rate_pct": 8.0,
+   "mean_tool_f1": 0.9066666666666667,
+   "mean_recall": 0.8933333333333334,
+   "escalations": 0,
+   "mean_turns": 1.0,
+   "mean_runtime_s": 0.0021106519989552907
+  },
+  {
+   "level": "L3",
+   "mode": "maka",
+   "n": 25,
+   "pass_rate_pct": 68.0,
+   "mean_tool_f1": 0.939012987012987,
+   "mean_recall": 0.9386666666666666,
+   "escalations": 2,
+   "mean_turns": 2.16,
+   "mean_runtime_s": 0.006698776000121143
+  }
+ ],
+ "uplift": [
+  {
+   "level": "L1",
+   "single": 80.0,
+   "maka": 100.0,
+   "uplift": 20.0
+  },
+  {
+   "level": "L2",
+   "single": 24.0,
+   "maka": 76.0,
+   "uplift": 52.0
+  },
+  {
+   "level": "L3",
+   "single": 8.0,
+   "maka": 68.0,
+   "uplift": 60.0
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+qid,level,profile,degraded,dropped,f1_without,f1_with,flagged,should_flag,improved_tools,reduced_missing,full_recovery,turns,decision
+L101,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L102,L1,GPT-OSS-20b,True,['rb_compute_std_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L103,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L105,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L106,L1,GPT-OSS-20b,True,['rb_compute_std_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L107,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L109,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L110,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L111,L1,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L113,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L114,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L115,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L117,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L118,L1,GPT-OSS-20b,True,['rb_compute_std_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L119,L1,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L121,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L122,L1,GPT-OSS-20b,True,['rb_compute_std_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L123,L1,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L125,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L201,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L202,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,0.0,False,True,False,False,False,1,accept
+L203,L2,GPT-OSS-20b,True,['rb_compute_residual_systematic'],0.666667,1.0,True,True,True,True,True,2,accept
+L204,L2,GPT-OSS-20b,True,['rb_compute_attribution_fractions'],0.666667,0.666667,True,True,False,False,False,3,accept
+L205,L2,GPT-OSS-20b,True,"['kg_initial', 'kg_retrieve']",0.0,0.0,False,True,False,False,False,1,accept
+L206,L2,GPT-OSS-20b,True,['rb_compute_process_variability'],0.666667,0.666667,True,True,False,False,False,2,accept
+L207,L2,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_wear_drift']",0.0,0.0,False,True,False,False,False,1,accept
+L208,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L209,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L210,L2,GPT-OSS-20b,True,"['kg_initial', 'kg_retrieve']",0.0,1.0,True,True,True,True,True,2,accept
+L211,L2,GPT-OSS-20b,False,[],0.666667,0.666667,True,False,False,False,False,5,escalate
+L212,L2,GPT-OSS-20b,True,['rb_compute_wear_drift'],0.666667,0.666667,False,True,False,False,False,1,accept
+L213,L2,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L214,L2,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_attribution_fractions']",0.0,1.0,True,True,True,True,True,2,accept
+L215,L2,GPT-OSS-20b,True,['kg_retrieve'],0.666667,1.0,True,True,True,True,True,2,accept
+L216,L2,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L217,L2,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_wear_drift']",0.0,0.0,False,True,False,False,False,1,accept
+L218,L2,GPT-OSS-20b,True,['rb_compute_residual_systematic'],0.666667,1.0,True,True,True,True,True,2,accept
+L219,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L220,L2,GPT-OSS-20b,True,"['kg_initial', 'kg_retrieve']",0.0,1.0,True,True,True,True,True,3,accept
+L221,L2,GPT-OSS-20b,True,['rb_compute_process_variability'],0.5,0.5,True,True,False,False,False,2,accept
+L222,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,0.0,False,True,False,False,False,1,accept
+L223,L2,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L224,L2,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L225,L2,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L301,L3,GPT-OSS-20b,True,"['rb_compute_residual_systematic', 'rb_compute_pair_tool_comp']",0.75,1.0,True,True,True,True,True,2,accept
+L302,L3,GPT-OSS-20b,True,"['rb_compute_wear_drift', 'rb_compute_pair_tool_comp']",0.75,1.0,True,True,True,True,True,2,accept
+L303,L3,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.5,0.5,False,True,False,False,False,1,accept
+L304,L3,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.0,1.0,True,True,True,True,True,3,accept
+L305,L3,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.333333,1.0,True,True,True,True,True,2,accept
+L306,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'kg_retrieve']",0.0,0.0,False,True,False,False,False,1,accept
+L307,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_wear_drift', 'rb_compute_attribution_fractions', 'rb_compute_pair_tool_comp']",0.0,0.0,True,True,False,False,False,5,escalate
+L308,L3,GPT-OSS-20b,True,"['kg_retrieve', 'rb_compute_attribution_fractions']",0.75,0.75,True,True,False,False,False,5,escalate
+L309,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_residual_systematic']",0.4,0.4,False,True,False,False,False,1,accept
+L310,L3,GPT-OSS-20b,True,['rb_compute_attribution_fractions'],0.888889,0.888889,False,True,False,False,False,1,accept
+L311,L3,GPT-OSS-20b,True,"['kg_retrieve', 'rb_compute_pathing_dev', 'rb_compute_attribution_fractions', 'rb_compute_pair_tool_comp']",0.0,1.0,True,True,True,True,True,2,accept
+L312,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'kg_retrieve']",0.0,1.0,True,True,True,True,True,3,accept
+L313,L3,GPT-OSS-20b,True,['rb_compute_residual_systematic'],0.888889,0.888889,False,True,False,False,False,1,accept
+L314,L3,GPT-OSS-20b,True,['rb_compute_pathing_dev'],0.333333,1.0,True,True,True,True,True,2,accept
+L315,L3,GPT-OSS-20b,True,['rb_compute_residual_systematic'],0.8,0.8,False,True,False,False,False,1,accept
+L316,L3,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L317,L3,GPT-OSS-20b,True,"['kg_retrieve', 'rb_compute_pathing_dev', 'rb_compute_wear_drift', 'rb_compute_pair_tool_comp']",0.0,1.0,True,True,True,True,True,2,accept
+L318,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_residual_systematic', 'kg_retrieve']",0.0,1.0,True,True,True,True,True,2,accept
+L319,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_attribution_fractions', 'rb_compute_pair_tool_comp']",0.0,1.0,True,True,True,True,True,4,accept
+L320,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_wear_drift', 'rb_compute_attribution_fractions', 'rb_compute_pair_tool_comp']",0.333333,0.333333,True,True,False,False,False,5,escalate
+L321,L3,GPT-OSS-20b,True,['rb_compute_residual_systematic'],0.8,0.8,False,True,False,False,False,1,accept
+L322,L3,GPT-OSS-20b,True,"['rb_compute_pathing_dev', 'rb_compute_residual_systematic', 'rb_compute_attribution_fractions']",0.0,0.333333,True,True,True,True,False,5,escalate
+L323,L3,GPT-OSS-20b,True,"['rb_compute_wear_drift', 'rb_compute_pair_tool_comp']",0.75,1.0,True,True,True,True,True,5,escalate
+L324,L3,GPT-OSS-20b,True,['rb_compute_residual_systematic'],0.8,0.8,False,True,False,False,False,1,accept
+L325,L3,GPT-OSS-20b,True,"['rb_compute_wear_drift', 'rb_compute_residual_systematic', 'rb_compute_attribution_fractions', 'rb_compute_pair_tool_comp']",0.333333,1.0,True,True,True,True,True,3,accept
+L101,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L102,L1,GPT-OSS-20b,True,['rb_compute_std_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L103,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept
+L105,L1,GPT-OSS-20b,True,['rb_compute_average'],0.0,1.0,True,True,True,True,True,2,accept
+L106,L1,GPT-OSS-20b,True,['rb_compute_std_dev'],0.0,1.0,True,True,True,True,True,2,accept
+L107,L1,GPT-OSS-20b,False,[],1.0,1.0,False,False,False,False,True,1,accept

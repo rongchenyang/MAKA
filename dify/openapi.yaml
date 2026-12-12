@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: MAKA decision-support bridge
+  description: 'MAKA (arXiv:2605.04003v1) reproduction: the four-agent loop as a backend
+    for Dify. /ask runs one query through CA -> AA/KGA -> CRA and returns the full
+    audit trail; /tools/execute runs one Table-2 tool; /retrieval serves the machining
+    knowledge graph as a Dify external knowledge base.'
+  version: 1.0.0
+servers:
+- url: http://host.docker.internal:8000
+paths:
+  /ask:
+    post:
+      operationId: maka_ask
+      summary: Run one MAKA query and return answer + audit trail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - query
+              properties:
+                query:
+                  type: string
+                  description: Natural-language question about the rotor-blade case
+                model:
+                  type: string
+                  description: Preset id, optionally suffixed with @profile
+                include_trace:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: LoopResult with answer, decision, trace
+          content:
+            application/json:
+              schema:
+                type: object
+  /tools/execute:
+    post:
+      operationId: maka_tool
+      summary: Execute one tool from Table 2 of the paper
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tool
+              properties:
+                tool:
+                  type: string
+                  enum:
+                  - compute_inspection_pairs
+                  - fetch_inspection_slices
+                  - kg_initial
+                  - kg_retrieve
+                  - rb_compute_attribution_fractions
+                  - rb_compute_average
+                  - rb_compute_level
+                  - rb_compute_pair_tool_comp
+                  - rb_compute_pathing_dev
+                  - rb_compute_position_in_level
+                  - rb_compute_process_variability
+                  - rb_compute_radius_offset
+                  - rb_compute_residual_systematic
+                  - rb_compute_std_dev
+                  - rb_compute_tool_length
+                  - rb_compute_values
+                  - rb_compute_wear_drift
+                args:
+                  type: object
+                  additionalProperties: true
+                model:
+                  type: string
+      responses:
+        '200':
+          description: 'ToolResult: ok, values, table preview'
+          content:
+            application/json:
+              schema:
+                type: object
+  /retrieval:
+    post:
+      operationId: maka_retrieval
+      summary: External knowledge retrieval (Dify External Knowledge API)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - query
+              properties:
+                knowledge_id:
+                  type: string
+                  default: maka-kg
+                query:
+                  type: string
+                retrieval_setting:
+                  type: object
+                  properties:
+                    top_k:
+                      type: integer
+                      default: 4
+                    score_threshold:
+                      type: number
+                      default: 0.0
+      responses:
+        '200':
+          description: 'records: content/score/title/metadata'
+          content:
+            application/json:
+              schema:
+                type: object
+  /health:
+    get:
+      operationId: maka_health
+      summary: Liveness and build information
+      responses:
+        '200':
+          description: status ok
+          content:
+            application/json:
+              schema:
+                type: object
+  /v1/chat/completions:
+    post:
+      operationId: maka_chat
+      summary: OpenAI-compatible chat completion backed by the MAKA loop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - messages
+              properties:
+                model:
+                  type: string
+                messages:
+                  type: array
+                  items:
+                    type: object
+                stream:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: chat.completion or SSE stream
+          content:
+            application/json:
+              schema:
+                type: object
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

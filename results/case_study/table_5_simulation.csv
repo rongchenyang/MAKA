@@ -1,0 +1,3 @@
+row,SFM,feed_per_tooth,spindle_rpm,feed_rate_ipm,repro_Pt.1,repro_Pt.2,repro_Pt.3,repro_Pt.4,repro_Pt.5,repro_Pt.6,paper_Pt.1,paper_Pt.2,paper_Pt.3,paper_Pt.4,paper_Pt.5,paper_Pt.6,repro_min_in,repro_min_at,paper_min_in,paper_min_at,paper_printed_min_in,paper_printed_min_at
+top,60,0.0041,917,22.8,0.00395,0.00227,0.00123,0.00123,0.00227,0.00395,0.00501,0.00053,0.00419,0.0024,0.00089,0.00441,0.00123,Pt.3,0.00089,Pt.5,0.00053,Pt.2
+bottom,240,0.0007,3667,15.4,0.00078,0.00045,0.00024,0.00024,0.00045,0.00078,0.00089,0.0001,0.00038,0.00066,0.00027,0.00086,0.00024,Pt.3,0.0001,Pt.2,0.0001,Pt.2

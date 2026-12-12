@@ -1,0 +1,84 @@
+# MAKA reproduction configuration.
+# Every value is either (a) taken verbatim from the paper, or (b) marked ASSUMPTION
+# where the paper does not state a number. See docs/TRACEABILITY.md.
+
+case_study:                      # Section 4.1 (verbatim)
+  material: "Ti-6Al-4V"
+  machine: "Trak VMC10si (4-axis)"
+  scanner: "GOM ATOS ScanBox"
+  stock_diameter_in: 1.14        # 3 in / 1.14 in stated in paper (see report note)
+  blade_length_mm: 76.2
+  n_parts: 16                    # "A total of 16 rotor blades were created and measured"
+  n_inspection_points: 30        # "We defined 30 inspection points"
+  pair_index_start: 2            # pair keys i+(i+15), i = 2..16  (Table 4/6/7)
+  pair_index_end: 16
+  n_operations: 10
+  tool_tilt_deg: 25.0            # Section 3.5 / Figure 3a
+
+attribution:                     # Section 3.5 "Stable attribution ratios"
+  epsilon: 1.0e-9                # "an epsilon-floor ... with small epsilon > 0"
+
+decomposition:                   # Section 3.5 multi-part decomposition
+  min_parts_for_dispersion: 3    # "for N >= 3"
+
+kg_retrieval:                    # Section 3.3
+  embedding_dim: 256
+  lambda_context: 0.35           # lambda in [0,1]; ASSUMPTION (paper gives no value)
+  alpha: 0.05                    # pre-filter fraction; ASSUMPTION
+  min_retained: 32               # m; ASSUMPTION
+  top_k_star: 8                  # k_* lower bound of the bounded top-k
+  top_k0: 24                     # k_0 fallback / upper bound of the bounded top-k
+  sigma_multiplier: 2.0          # tau = mu + 2 sigma
+  depth_M: 2                     # neighborhood expansion depth
+  breadth_M: 8                   # capped breadth
+  backend: "lexical"             # "lexical" | "openai_embeddings"
+
+kg_construction:                 # Section 4.3
+  window_max_chars: 1000         # "splits text into overlapping windows (up to 1000 characters"
+  window_overlap_chars: 500      # "with a 500-character overlap)"
+  extractor_model: "gpt-oss-120b"
+  backend: "offline_template"    # "offline_template" | "lm_studio"
+
+critic:                          # Section 3.4 / 4.4.2
+  critique_budget_L: 4           # ASSUMPTION: L limits refinement iterations per query
+  checks:
+    - intent_alignment
+    - tool_grounding_completeness
+    - evidence_grounding
+    - safety_bounds
+  safety:                        # shop-floor / KG-derived bounds on compensation vectors
+    max_radius_offset_in: 0.0050   # ASSUMPTION (largest Table 4 Trc = 0.001620)
+    max_length_offset_in: 0.0100   # ASSUMPTION (largest Table 4 Tlc = 0.003581)
+    max_drift_fraction: 0.75       # escalate when drift explains > this share of deviation
+    max_variability_proxy: 1.0     # psi_k^w above this => low-confidence / escalate
+    require_provenance_for_numbers: true
+
+orchestration:                   # Figure 1 eight-step loop
+  max_turns: 8
+  escalate_on_budget_exhaustion: true
+
+benchmark:                       # Section 4.4
+  n_tool_use_questions: 75       # 25 per level
+  questions_per_level: 25
+  levels: [L1, L2, L3]
+  n_kg_questions: 75
+  critic_default_drop_probability: 0.3
+  n_critique_trials: 75          # paired queries per model
+  seed: 20260505                 # fixed for determinism
+
+llm:
+  backend: "simulated"           # "simulated" | "openai_compat"
+  base_url: "http://localhost:1234/v1"
+  temperature: 0.0
+  timeout_s: 120
+
+digital_twin:                    # Section 4.2 / Figure 8
+  baseline_deviation_order: 1.0e-2
+  target_deviation_order: 1.0e-3
+  loop_runtime_reported_s: 4.3
+
+paths:
+  data: "data"
+  figures: "figures"
+  results: "results"
+  kg: "data/kg"

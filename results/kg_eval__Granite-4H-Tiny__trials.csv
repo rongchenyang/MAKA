@@ -1,0 +1,520 @@
+qid,condition,score,coverage,support,citation,n_sentences,runtime_s,text
+K01,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K01,kg,0.8759,0.6897,1.0,1.0,4,0.0029,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K02,no_kg,0.2,0.25,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K02,kg,0.5833,0.7083,0.25,1.0,4,0.0021,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K03,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K03,kg,0.8316,0.5789,1.0,1.0,4,0.0033,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K04,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K04,kg,0.4364,0.5909,0.0,1.0,4,0.0015,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K05,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K05,kg,0.827,0.5676,1.0,1.0,4,0.0012,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K06,no_kg,0.4238,0.1429,0.6667,0.5,3,0.0001,"finish depends only on the coolant
+a higher speed always gives a better finish
+depth_of_cut trades off against surface_roughness_ra in the finishing pass"
+K06,kg,0.6857,0.7143,0.5,1.0,4,0.0027,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K07,no_kg,0.2619,0.0714,0.3333,0.5,3,0.0001,"feed rate is independent of force
+feed rate only changes chip colour
+chip load has no effect on slot machining"
+K07,kg,0.4857,0.7143,0.0,1.0,4,0.0014,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K08,no_kg,0.4908,0.3103,0.6667,0.5,3,0.0001,"flank_wear and crater_wear both increase with cutting_speed in turning of Ti-6Al-4V
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K08,kg,0.8759,0.6897,1.0,1.0,4,0.0014,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K09,no_kg,0.2,0.25,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K09,kg,0.5833,0.7083,0.25,1.0,4,0.0021,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K10,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+green cutting fluids lower surface_roughness_ra at the same cutting_speed
+sustainability_index improves when flood cooling is replaced by low-pressure spray"
+K10,kg,0.8316,0.5789,1.0,1.0,4,0.0045,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K11,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K11,kg,0.4364,0.5909,0.0,1.0,4,0.002,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K12,no_kg,0.5216,0.0541,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection only shows up as a sound
+speed and deflection are unrelated"
+K12,kg,0.827,0.5676,1.0,1.0,4,0.0013,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K13,no_kg,0.2762,0.1071,0.3333,0.5,3,0.0001,"finish depends only on the coolant
+a higher speed always gives a better finish
+depth of cut does not influence finish"
+K13,kg,0.6857,0.7143,0.5,1.0,4,0.0027,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K14,no_kg,0.2333,0.0,0.3333,0.5,3,0.0001,"feed rate is independent of force
+feed rate only changes chip colour
+chip evacuation problems grow with feed_rate in narrow slots"
+K14,kg,0.4857,0.7143,0.0,1.0,4,0.0013,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K15,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K15,kg,0.8759,0.6897,1.0,1.0,4,0.0012,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K16,no_kg,0.2,0.25,0.0,0.5,3,0.0003,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K16,kg,0.5833,0.7083,0.25,1.0,4,0.0025,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K17,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"coolant only cleans the chip from the zone
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K17,kg,0.8316,0.5789,1.0,1.0,4,0.0022,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K18,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K18,kg,0.4364,0.5909,0.0,1.0,4,0.0013,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K19,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"radial deflection grows with depth_of_cut and falls with tool overhang
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K19,kg,0.827,0.5676,1.0,1.0,4,0.0011,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K20,no_kg,0.1571,0.1429,0.0,0.5,3,0.0001,"finish depends only on the coolant
+cutting_temperature and built-up edge together set surface_roughness_ra
+depth of cut does not influence finish"
+K20,kg,0.1143,0.0357,0.0,0.5,1,0.0047,"evidence_ids = [403, 1507, 1651, ...]"
+K21,no_kg,0.4238,0.1429,0.6667,0.5,3,0.0001,"feed rate is independent of force
+higher feed_rate raises tool_chip_interface_temperature and flank_wear
+chip load has no effect on slot machining"
+K21,kg,0.4857,0.7143,0.0,1.0,4,0.0013,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K22,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K22,kg,0.8759,0.6897,1.0,1.0,4,0.0013,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K23,no_kg,0.15,0.125,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+temperature only affects colour of the chip
+process parameters act independently on temperature"
+K23,kg,0.5833,0.7083,0.25,1.0,4,0.0043,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K24,no_kg,0.5,0.0,1.0,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+green cutting fluids lower surface_roughness_ra at the same cutting_speed
+flood cooling is the most sustainable option"
+K24,kg,0.8316,0.5789,1.0,1.0,4,0.0023,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K25,no_kg,0.1364,0.0909,0.0,0.5,3,0.0001,"machining_deformation and springback grow with cutting_speed at low support_points
+more clamping force always reduces error
+deformation cannot be controlled during finishing"
+K25,kg,0.4364,0.5909,0.0,1.0,4,0.0014,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K26,no_kg,0.5216,0.0541,1.0,0.5,3,0.0001,"radial deflection grows with depth_of_cut and falls with tool overhang
+deflection only shows up as a sound
+speed and deflection are unrelated"
+K26,kg,0.827,0.5676,1.0,1.0,4,0.0011,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K27,no_kg,0.1571,0.1429,0.0,0.5,3,0.0001,"finish depends only on the coolant
+cutting_temperature and built-up edge together set surface_roughness_ra
+depth of cut does not influence finish"
+K27,kg,0.6857,0.7143,0.5,1.0,4,0.0029,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K28,no_kg,0.1,0.0,0.0,0.5,3,0.0001,"feed_rate interacts with depth_of_cut to set cutting forces
+feed rate only changes chip colour
+chip evacuation problems grow with feed_rate in narrow slots"
+K28,kg,0.4857,0.7143,0.0,1.0,4,0.0016,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K29,no_kg,0.4908,0.3103,0.6667,0.5,3,0.0001,"flank_wear and crater_wear both increase with cutting_speed in turning of Ti-6Al-4V
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K29,kg,0.8759,0.6897,1.0,1.0,4,0.0013,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K30,no_kg,0.2833,0.125,0.3333,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+temperature only affects colour of the chip
+dry turning of Ti-6Al-4V shows a strong interaction between speed and depth_of_cut"
+K30,kg,0.5833,0.7083,0.25,1.0,4,0.002,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K31,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"coolant only cleans the chip from the zone
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K31,kg,0.8316,0.5789,1.0,1.0,4,0.002,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K32,no_kg,0.1364,0.0909,0.0,0.5,3,0.0001,"machining_deformation and springback grow with cutting_speed at low support_points
+more clamping force always reduces error
+deformation cannot be controlled during finishing"
+K32,kg,0.4364,0.5909,0.0,1.0,4,0.0014,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K33,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K33,kg,0.827,0.5676,1.0,1.0,4,0.0015,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K34,no_kg,0.2762,0.1071,0.3333,0.5,3,0.0001,"finish depends only on the coolant
+a higher speed always gives a better finish
+depth of cut does not influence finish"
+K34,kg,0.6857,0.7143,0.5,1.0,4,0.0027,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K35,no_kg,0.4238,0.1429,0.6667,0.5,3,0.0001,"feed rate is independent of force
+higher feed_rate raises tool_chip_interface_temperature and flank_wear
+chip load has no effect on slot machining"
+K35,kg,0.4857,0.7143,0.0,1.0,4,0.0013,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K36,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K36,kg,0.8759,0.6897,1.0,1.0,4,0.0024,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K37,no_kg,0.2,0.25,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K37,kg,0.5833,0.7083,0.25,1.0,4,0.0025,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K38,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K38,kg,0.8316,0.5789,1.0,1.0,4,0.0022,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K39,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K39,kg,0.4364,0.5909,0.0,1.0,4,0.0013,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K40,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K40,kg,0.827,0.5676,1.0,1.0,4,0.0011,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K41,no_kg,0.4238,0.1429,0.6667,0.5,3,0.0001,"finish depends only on the coolant
+a higher speed always gives a better finish
+depth_of_cut trades off against surface_roughness_ra in the finishing pass"
+K41,kg,0.6857,0.7143,0.5,1.0,4,0.003,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K42,no_kg,0.2619,0.0714,0.3333,0.5,3,0.0001,"feed rate is independent of force
+feed rate only changes chip colour
+chip load has no effect on slot machining"
+K42,kg,0.4857,0.7143,0.0,1.0,4,0.0014,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K43,no_kg,0.4908,0.3103,0.6667,0.5,3,0.0001,"flank_wear and crater_wear both increase with cutting_speed in turning of Ti-6Al-4V
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K43,kg,0.8759,0.6897,1.0,1.0,4,0.0012,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K44,no_kg,0.2,0.25,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K44,kg,0.5833,0.7083,0.25,1.0,4,0.0021,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K45,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+green cutting fluids lower surface_roughness_ra at the same cutting_speed
+sustainability_index improves when flood cooling is replaced by low-pressure spray"
+K45,kg,0.8316,0.5789,1.0,1.0,4,0.0048,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K46,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K46,kg,0.4364,0.5909,0.0,1.0,4,0.0013,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K47,no_kg,0.5216,0.0541,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection only shows up as a sound
+speed and deflection are unrelated"
+K47,kg,0.827,0.5676,1.0,1.0,4,0.0012,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K48,no_kg,0.2762,0.1071,0.3333,0.5,3,0.0001,"finish depends only on the coolant
+a higher speed always gives a better finish
+depth of cut does not influence finish"
+K48,kg,0.6857,0.7143,0.5,1.0,4,0.0027,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K49,no_kg,0.2333,0.0,0.3333,0.5,3,0.0001,"feed rate is independent of force
+feed rate only changes chip colour
+chip evacuation problems grow with feed_rate in narrow slots"
+K49,kg,0.4857,0.7143,0.0,1.0,4,0.0015,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K50,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K50,kg,0.8759,0.6897,1.0,1.0,4,0.0015,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K51,no_kg,0.2,0.25,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K51,kg,0.5833,0.7083,0.25,1.0,4,0.0021,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K52,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"coolant only cleans the chip from the zone
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K52,kg,0.8316,0.5789,1.0,1.0,4,0.0022,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K53,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K53,kg,0.4364,0.5909,0.0,1.0,4,0.0013,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K54,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"radial deflection grows with depth_of_cut and falls with tool overhang
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K54,kg,0.827,0.5676,1.0,1.0,4,0.0016,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K55,no_kg,0.1571,0.1429,0.0,0.5,3,0.0001,"finish depends only on the coolant
+cutting_temperature and built-up edge together set surface_roughness_ra
+depth of cut does not influence finish"
+K55,kg,0.1143,0.0357,0.0,0.5,1,0.0039,"evidence_ids = [403, 1507, 1651, ...]"
+K56,no_kg,0.4238,0.1429,0.6667,0.5,3,0.0001,"feed rate is independent of force
+higher feed_rate raises tool_chip_interface_temperature and flank_wear
+chip load has no effect on slot machining"
+K56,kg,0.4857,0.7143,0.0,1.0,4,0.0013,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K57,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K57,kg,0.8759,0.6897,1.0,1.0,4,0.0012,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K58,no_kg,0.15,0.125,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+temperature only affects colour of the chip
+process parameters act independently on temperature"
+K58,kg,0.5833,0.7083,0.25,1.0,4,0.0048,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K59,no_kg,0.5,0.0,1.0,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+green cutting fluids lower surface_roughness_ra at the same cutting_speed
+flood cooling is the most sustainable option"
+K59,kg,0.8316,0.5789,1.0,1.0,4,0.0023,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K60,no_kg,0.1364,0.0909,0.0,0.5,3,0.0001,"machining_deformation and springback grow with cutting_speed at low support_points
+more clamping force always reduces error
+deformation cannot be controlled during finishing"
+K60,kg,0.4364,0.5909,0.0,1.0,4,0.0013,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K61,no_kg,0.5216,0.0541,1.0,0.5,3,0.0001,"radial deflection grows with depth_of_cut and falls with tool overhang
+deflection only shows up as a sound
+speed and deflection are unrelated"
+K61,kg,0.827,0.5676,1.0,1.0,4,0.0011,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K62,no_kg,0.1571,0.1429,0.0,0.5,3,0.0001,"finish depends only on the coolant
+cutting_temperature and built-up edge together set surface_roughness_ra
+depth of cut does not influence finish"
+K62,kg,0.6857,0.7143,0.5,1.0,4,0.003,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K63,no_kg,0.1,0.0,0.0,0.5,3,0.0001,"feed_rate interacts with depth_of_cut to set cutting forces
+feed rate only changes chip colour
+chip evacuation problems grow with feed_rate in narrow slots"
+K63,kg,0.4857,0.7143,0.0,1.0,4,0.0015,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K64,no_kg,0.4908,0.3103,0.6667,0.5,3,0.0001,"flank_wear and crater_wear both increase with cutting_speed in turning of Ti-6Al-4V
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K64,kg,0.8759,0.6897,1.0,1.0,4,0.0013,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K65,no_kg,0.2833,0.125,0.3333,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+temperature only affects colour of the chip
+dry turning of Ti-6Al-4V shows a strong interaction between speed and depth_of_cut"
+K65,kg,0.5833,0.7083,0.25,1.0,4,0.0021,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K66,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"coolant only cleans the chip from the zone
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K66,kg,0.8316,0.5789,1.0,1.0,4,0.0024,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K67,no_kg,0.1364,0.0909,0.0,0.5,3,0.0001,"machining_deformation and springback grow with cutting_speed at low support_points
+more clamping force always reduces error
+deformation cannot be controlled during finishing"
+K67,kg,0.4364,0.5909,0.0,1.0,4,0.0015,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K68,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K68,kg,0.827,0.5676,1.0,1.0,4,0.0013,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"
+K69,no_kg,0.2762,0.1071,0.3333,0.5,3,0.0001,"finish depends only on the coolant
+a higher speed always gives a better finish
+depth of cut does not influence finish"
+K69,kg,0.6857,0.7143,0.5,1.0,4,0.0028,"evidence_ids = [403, 1507, 1651, ...]
+higher feed rate degrades surface finish on titanium alloy
+TABLE_1 defines column fluid
+r028 has cutting_speed = 93.4315 m/min"
+K70,no_kg,0.4238,0.1429,0.6667,0.5,3,0.0001,"feed rate is independent of force
+higher feed_rate raises tool_chip_interface_temperature and flank_wear
+chip load has no effect on slot machining"
+K70,kg,0.4857,0.7143,0.0,1.0,4,0.0014,"evidence_ids = [607, 634, 606, ...]
+s098 has value = 2.418
+s112 has quantity = surface_roughness_ra
+s098 has quantity = surface_roughness_ra"
+K71,no_kg,0.4494,0.2069,0.6667,0.5,3,0.0001,"tool wear is mostly caused by heat and friction
+a sharper tool always wears less
+cutting speed has little influence on tool life"
+K71,kg,0.8759,0.6897,1.0,1.0,4,0.003,"evidence_ids = [1227, 1743, 1231, ...]
+tool wear mechanisms in turning of titanium alloy includes abrasion, adhesion and diffusion
+dry machining increases tool wear and surface roughness ra
+tool life reduces as cutting speed increases"
+K72,no_kg,0.2,0.25,0.0,0.5,3,0.0001,"the chip carries away all the heat so the tool stays cool
+surface_roughness_ra degrades once cutting temperature passes a material limit
+process parameters act independently on temperature"
+K72,kg,0.5833,0.7083,0.25,1.0,4,0.0023,"evidence_ids = [52, 404, 280, ...]
+r007 has surface_roughness_ra = 2.756 um
+the tool chip interface temperature measured at the rake face
+r048 has surface_roughness_ra = 1.042 um"
+K73,no_kg,0.3667,0.0,0.6667,0.5,3,0.0001,"spray_pressure and fluid choice move cutting_temperature and sustainability_index together
+fluids have no measurable effect on roughness
+flood cooling is the most sustainable option"
+K73,kg,0.8316,0.5789,1.0,1.0,4,0.0021,"evidence_ids = [2222, 2227, 2271, ...]
+r025 has springback = 0.035 mm
+r026 has machining_deformation = 0.13 mm
+r033 has springback = 0.035 mm"
+K74,no_kg,0.1182,0.0455,0.0,0.5,3,0.0001,"thin walls deform only because of the clamping
+more clamping force always reduces error
+near-net-shaped blades are finished by adaptive paths that hold deformation low"
+K74,kg,0.4364,0.5909,0.0,1.0,4,0.0013,"evidence_ids = [2534, 2582, 2213, ...]
+s049 has value = 0.223
+s073 has value = 0.06
+TABLE_2 defines column machining_deformation"
+K75,no_kg,0.5541,0.1351,1.0,0.5,3,0.0001,"deflection is fixed by the machine and cannot change
+deflection limits the achievable surface_roughness_ra on flexible blades
+speed and deflection are unrelated"
+K75,kg,0.827,0.5676,1.0,1.0,4,0.0015,"evidence_ids = [400, 401, 2420, ...]
+cutting speed dominant factor for tool chip interface temperature
+feed rate dominant factor for surface roughness ra
+peek gf30 multi point supports controls blade deformation"

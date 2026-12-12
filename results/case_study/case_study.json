@@ -1,0 +1,611 @@
+{
+ "protocol": "case_study",
+ "loops": [
+  {
+   "table": "Table 4",
+   "prompt": "load './Inspection_Aggregated.csv' and give me compensation for parts 4 to 16",
+   "decision": "escalate",
+   "turns": 5,
+   "route": "analysis",
+   "n_calls": 5,
+   "runtime_s": 0.021,
+   "answer": "Answer to: load './Inspection_Aggregated.csv' and give me compensation for parts 4 to 16\n\n- Trc_in = [0.000329661, 0.000677335, 0.000815679, ...]\n- Tlc_in = [0.000153723, 0.000315847, 0.000380357, ...]",
+   "provenance_refs": [
+    "rb_compute_pathing_dev#4:21fd1d66a10e",
+    "rb_compute_wear_drift#4:d57658a018bd",
+    "rb_compute_residual_systematic#4:d57658a018bd",
+    "rb_compute_attribution_fractions#4:d57658a018bd",
+    "rb_compute_pair_tool_comp#4:de1d664d4fe4"
+   ]
+  },
+  {
+   "table": "Table 5",
+   "prompt": "analyze the simulation results and give the process parameters with the lowest deviation and then list any potential considerations when using these parameters",
+   "decision": "accept",
+   "turns": 1,
+   "route": "analysis",
+   "n_calls": 3,
+   "runtime_s": 0.004,
+   "answer": "Answer to: analyze the simulation results and give the process parameters with the lowest deviation and then list any potential considerations when using these parameters\n\n- c_baseline_in = [0.0016354, 0.00136496, 0.00182207, ...]\n- evidence_ids = [1211, 1169, 1171, ...]",
+   "provenance_refs": [
+    "rb_compute_pathing_dev#0:bf21a9e8fbc5",
+    "rb_compute_residual_systematic#0:d90eeb6a7e5d",
+    "kg_retrieve#3:a97fa4901838"
+   ]
+  },
+  {
+   "table": "Table 6",
+   "prompt": "analyze the tool wear percentage ranges and explain what can be shown by the plot (parts 4 to 20)",
+   "decision": "escalate",
+   "turns": 5,
+   "route": "analysis",
+   "n_calls": 2,
+   "runtime_s": 0.007,
+   "answer": "Answer to: analyze the tool wear percentage ranges and explain what can be shown by the plot (parts 4 to 20)\n\n- w_eps_in = 0.0 (stated from model prior, no tool output)",
+   "provenance_refs": []
+  },
+  {
+   "table": "Table 7",
+   "prompt": "causes of this deflection for the rotor blade",
+   "decision": "accept",
+   "turns": 1,
+   "route": "analysis",
+   "n_calls": 1,
+   "runtime_s": 0.003,
+   "answer": "Answer to: causes of this deflection for the rotor blade\n\n- evidence_ids = [2650, 2642, 2526, ...]",
+   "provenance_refs": [
+    "kg_retrieve#1:37e0d6cd5582"
+   ]
+  }
+ ],
+ "table_4": [
+  {
+   "pair_key": "4+19",
+   "Trc_in": 0.001115,
+   "Tlc_in": 0.00052,
+   "paper_Trc_in": 0.001063,
+   "paper_Tlc_in": 0.00228,
+   "Tlc_over_Trc": 0.4664
+  },
+  {
+   "pair_key": "5+20",
+   "Trc_in": 0.001988,
+   "Tlc_in": 0.000927,
+   "paper_Trc_in": 0.001104,
+   "paper_Tlc_in": 0.002367,
+   "Tlc_over_Trc": 0.4663
+  },
+  {
+   "pair_key": "6+21",
+   "Trc_in": 0.002026,
+   "Tlc_in": 0.000945,
+   "paper_Trc_in": 0.001138,
+   "paper_Tlc_in": 0.00244,
+   "Tlc_over_Trc": 0.4664
+  },
+  {
+   "pair_key": "7+22",
+   "Trc_in": 0.002223,
+   "Tlc_in": 0.001037,
+   "paper_Trc_in": 0.001253,
+   "paper_Tlc_in": 0.002686,
+   "Tlc_over_Trc": 0.4665
+  },
+  {
+   "pair_key": "8+23",
+   "Trc_in": 0.003116,
+   "Tlc_in": 0.001453,
+   "paper_Trc_in": 0.001466,
+   "paper_Tlc_in": 0.003144,
+   "Tlc_over_Trc": 0.4663
+  },
+  {
+   "pair_key": "9+24",
+   "Trc_in": 0.003544,
+   "Tlc_in": 0.001653,
+   "paper_Trc_in": 0.00129,
+   "paper_Tlc_in": 0.002766,
+   "Tlc_over_Trc": 0.4664
+  },
+  {
+   "pair_key": "10+25",
+   "Trc_in": 0.004658,
+   "Tlc_in": 0.002172,
+   "paper_Trc_in": 0.001356,
+   "paper_Tlc_in": 0.002909,
+   "Tlc_over_Trc": 0.4663
+  },
+  {
+   "pair_key": "11+26",
+   "Trc_in": 0.003818,
+   "Tlc_in": 0.00178,
+   "paper_Trc_in": 0.001513,
+   "paper_Tlc_in": 0.003245,
+   "Tlc_over_Trc": 0.4662
+  },
+  {
+   "pair_key": "12+27",
+   "Trc_in": 0.005,
+   "Tlc_in": 0.002627,
+   "paper_Trc_in": 0.001475,
+   "paper_Tlc_in": 0.003163,
+   "Tlc_over_Trc": 0.5254
+  },
+  {
+   "pair_key": "13+28",
+   "Trc_in": 0.005,
+   "Tlc_in": 0.002784,
+   "paper_Trc_in": 0.001556,
+   "paper_Tlc_in": 0.003337,
+   "Tlc_over_Trc": 0.5568
+  },
+  {
+   "pair_key": "14+29",
+   "Trc_in": 0.005,
+   "Tlc_in": 0.002645,
+   "paper_Trc_in": 0.00167,
+   "paper_Tlc_in": 0.003581,
+   "Tlc_over_Trc": 0.529
+  },
+  {
+   "pair_key": "15+30",
+   "Trc_in": 0.005,
+   "Tlc_in": 0.002462,
+   "paper_Trc_in": 0.001528,
+   "paper_Tlc_in": 0.003278,
+   "Tlc_over_Trc": 0.4924
+  },
+  {
+   "pair_key": "16+31",
+   "Trc_in": 0.005,
+   "Tlc_in": 0.003648,
+   "paper_Trc_in": 0.00162,
+   "paper_Tlc_in": 0.003474,
+   "Tlc_over_Trc": 0.7296
+  }
+ ],
+ "table_5": {
+  "fit_r2": 0.5626,
+  "candidate_row": "bottom",
+  "candidate_parameters": {
+   "SFM": 240,
+   "feed_per_tooth": 0.0007,
+   "spindle_rpm": 3667,
+   "feed_rate_ipm": 15.4
+  },
+  "candidate_min_displacement_in": 0.00024,
+  "candidate_min_at": "Pt.3",
+  "engagement_scale_per_row": {
+   "top": 4.096,
+   "bottom": 4.725
+  },
+  "sensitivity": {
+   "mean_in": 0.054118,
+   "max_in": 0.329563,
+   "d_mean_per_25pct_feed": 0.01353,
+   "d_mean_per_25pct_speed": -0.010824,
+   "hotspot_pair": "16+31"
+  },
+  "considerations": [
+   "r051 has cutting_speed = 83.4315 m/min",
+   "r045 has tool_life = 34.074 min",
+   "r046 has cutting_speed = 83.4315 m/min",
+   "r026 has cutting_speed = 83.4315 m/min",
+   "r031 has cutting_speed = 83.4315 m/min",
+   "r046 has flank_wear = 0.482 mm"
+  ],
+  "consideration_ids": [
+   1211,
+   1169,
+   1171,
+   1011,
+   1051,
+   1175
+  ],
+  "surrogate_resolution": "one displacement per inspection pair; Figure 7 prints one per pressure/suction face of that pair"
+ },
+ "table_5_grid": [
+  {
+   "row": "top",
+   "SFM": 60,
+   "feed_per_tooth": 0.0041,
+   "spindle_rpm": 917,
+   "feed_rate_ipm": 22.8,
+   "repro_Pt.1": 0.00395,
+   "repro_Pt.2": 0.00227,
+   "repro_Pt.3": 0.00123,
+   "repro_Pt.4": 0.00123,
+   "repro_Pt.5": 0.00227,
+   "repro_Pt.6": 0.00395,
+   "paper_Pt.1": 0.00501,
+   "paper_Pt.2": 0.00053,
+   "paper_Pt.3": 0.00419,
+   "paper_Pt.4": 0.0024,
+   "paper_Pt.5": 0.00089,
+   "paper_Pt.6": 0.00441,
+   "repro_min_in": 0.00123,
+   "repro_min_at": "Pt.3",
+   "paper_min_in": 0.00089,
+   "paper_min_at": "Pt.5",
+   "paper_printed_min_in": 0.00053,
+   "paper_printed_min_at": "Pt.2"
+  },
+  {
+   "row": "bottom",
+   "SFM": 240,
+   "feed_per_tooth": 0.0007,
+   "spindle_rpm": 3667,
+   "feed_rate_ipm": 15.4,
+   "repro_Pt.1": 0.00078,
+   "repro_Pt.2": 0.00045,
+   "repro_Pt.3": 0.00024,
+   "repro_Pt.4": 0.00024,
+   "repro_Pt.5": 0.00045,
+   "repro_Pt.6": 0.00078,
+   "paper_Pt.1": 0.00089,
+   "paper_Pt.2": 0.0001,
+   "paper_Pt.3": 0.00038,
+   "paper_Pt.4": 0.00066,
+   "paper_Pt.5": 0.00027,
+   "paper_Pt.6": 0.00086,
+   "repro_min_in": 0.00024,
+   "repro_min_at": "Pt.3",
+   "paper_min_in": 0.0001,
+   "paper_min_at": "Pt.2",
+   "paper_printed_min_in": 0.0001,
+   "paper_printed_min_at": "Pt.2"
+  }
+ ],
+ "table_6": [
+  {
+   "pair_key": "4+19",
+   "wear_min_pct": 12.91,
+   "wear_max_pct": 42.57,
+   "envelope_width_pct": 29.66,
+   "paper_min_pct": 0.0,
+   "paper_max_pct": 10.5,
+   "w_eps_in": 0.000863
+  },
+  {
+   "pair_key": "5+20",
+   "wear_min_pct": 23.37,
+   "wear_max_pct": 60.4,
+   "envelope_width_pct": 37.02,
+   "paper_min_pct": 13.5,
+   "paper_max_pct": 14.5,
+   "w_eps_in": 0.000832
+  },
+  {
+   "pair_key": "6+21",
+   "wear_min_pct": 20.8,
+   "wear_max_pct": 56.76,
+   "envelope_width_pct": 35.97,
+   "paper_min_pct": 11.0,
+   "paper_max_pct": 18.0,
+   "w_eps_in": 0.000784
+  },
+  {
+   "pair_key": "7+22",
+   "wear_min_pct": 18.37,
+   "wear_max_pct": 52.95,
+   "envelope_width_pct": 34.58,
+   "paper_min_pct": 9.5,
+   "paper_max_pct": 23.0,
+   "w_eps_in": 0.001181
+  },
+  {
+   "pair_key": "8+23",
+   "wear_min_pct": 23.35,
+   "wear_max_pct": 60.36,
+   "envelope_width_pct": 37.02,
+   "paper_min_pct": 13.5,
+   "paper_max_pct": 27.5,
+   "w_eps_in": 0.001157
+  },
+  {
+   "pair_key": "9+24",
+   "wear_min_pct": 21.75,
+   "wear_max_pct": 58.15,
+   "envelope_width_pct": 36.4,
+   "paper_min_pct": 12.5,
+   "paper_max_pct": 23.0,
+   "w_eps_in": 0.001517
+  },
+  {
+   "pair_key": "10+25",
+   "wear_min_pct": 21.07,
+   "wear_max_pct": 57.17,
+   "envelope_width_pct": 36.1,
+   "paper_min_pct": 13.0,
+   "paper_max_pct": 35.5,
+   "w_eps_in": 0.000972
+  },
+  {
+   "pair_key": "11+26",
+   "wear_min_pct": 15.01,
+   "wear_max_pct": 46.9,
+   "envelope_width_pct": 31.89,
+   "paper_min_pct": 23.5,
+   "paper_max_pct": 38.0,
+   "w_eps_in": 0.001701
+  },
+  {
+   "pair_key": "12+27",
+   "wear_min_pct": 19.91,
+   "wear_max_pct": 55.42,
+   "envelope_width_pct": 35.51,
+   "paper_min_pct": 27.0,
+   "paper_max_pct": 39.0,
+   "w_eps_in": 0.001877
+  },
+  {
+   "pair_key": "13+28",
+   "wear_min_pct": 20.82,
+   "wear_max_pct": 56.8,
+   "envelope_width_pct": 35.98,
+   "paper_min_pct": 24.5,
+   "paper_max_pct": 33.0,
+   "w_eps_in": 0.001789
+  },
+  {
+   "pair_key": "14+29",
+   "wear_min_pct": 17.68,
+   "wear_max_pct": 51.78,
+   "envelope_width_pct": 34.1,
+   "paper_min_pct": 30.5,
+   "paper_max_pct": 39.0,
+   "w_eps_in": 0.001667
+  },
+  {
+   "pair_key": "15+30",
+   "wear_min_pct": 16.26,
+   "wear_max_pct": 49.25,
+   "envelope_width_pct": 33.0,
+   "paper_min_pct": 37.5,
+   "paper_max_pct": 48.0,
+   "w_eps_in": 0.002051
+  },
+  {
+   "pair_key": "16+31",
+   "wear_min_pct": 22.52,
+   "wear_max_pct": 59.24,
+   "envelope_width_pct": 36.72,
+   "paper_min_pct": 32.5,
+   "paper_max_pct": 45.0,
+   "w_eps_in": 0.002096
+  }
+ ],
+ "table_7": {
+  "primary_mechanism": "s107 has value = 0.105",
+  "supporting_factors": [
+   "s107 has value = 0.105",
+   "s103 has value = 0.103",
+   "s045 has value = 0.105",
+   "s003 has value = 0.04",
+   "s028 has value = 0.04"
+  ],
+  "evidence_ids": [
+   2650,
+   2642,
+   2526,
+   2436,
+   2492
+  ],
+  "phi_pathing": [
+   0.422,
+   0.373,
+   0.329,
+   0.304,
+   0.29,
+   0.277,
+   0.311,
+   0.375,
+   0.399,
+   0.482,
+   0.454,
+   0.416,
+   0.31,
+   0.225,
+   0.139
+  ],
+  "phi_compliance": [
+   0.479,
+   0.346,
+   0.4,
+   0.264,
+   0.314,
+   0.363,
+   0.257,
+   0.216,
+   0.201,
+   0.211,
+   0.162,
+   0.187,
+   0.341,
+   0.449,
+   0.44
+  ],
+  "phi_drift": [
+   0.099,
+   0.281,
+   0.27,
+   0.433,
+   0.396,
+   0.36,
+   0.432,
+   0.41,
+   0.4,
+   0.306,
+   0.383,
+   0.397,
+   0.349,
+   0.327,
+   0.421
+  ],
+  "psi_variability": [
+   0.103,
+   0.083,
+   0.149,
+   0.115,
+   0.1,
+   0.128,
+   0.102,
+   0.113,
+   0.054,
+   0.095,
+   0.084,
+   0.077,
+   0.069,
+   0.087,
+   0.072
+  ],
+  "low_confidence_keys": [],
+  "envelope": [
+   {
+    "pair_key": "2+17",
+    "deflection_min_pct": 43.55,
+    "deflection_max_pct": 53.15,
+    "paper_min_pct": 55.0,
+    "paper_max_pct": 44.0
+   },
+   {
+    "pair_key": "3+18",
+    "deflection_min_pct": 27.04,
+    "deflection_max_pct": 48.18,
+    "paper_min_pct": 52.0,
+    "paper_max_pct": 49.0
+   },
+   {
+    "pair_key": "4+19",
+    "deflection_min_pct": 31.53,
+    "deflection_max_pct": 54.89,
+    "paper_min_pct": 48.0,
+    "paper_max_pct": 49.5
+   },
+   {
+    "pair_key": "5+20",
+    "deflection_min_pct": 18.4,
+    "deflection_max_pct": 46.45,
+    "paper_min_pct": 18.0,
+    "paper_max_pct": 40.0
+   },
+   {
+    "pair_key": "6+21",
+    "deflection_min_pct": 22.47,
+    "deflection_max_pct": 51.96,
+    "paper_min_pct": 39.0,
+    "paper_max_pct": 39.5
+   },
+   {
+    "pair_key": "7+22",
+    "deflection_min_pct": 26.68,
+    "deflection_max_pct": 56.71,
+    "paper_min_pct": 30.0,
+    "paper_max_pct": 45.5
+   },
+   {
+    "pair_key": "8+23",
+    "deflection_min_pct": 17.92,
+    "deflection_max_pct": 45.22,
+    "paper_min_pct": 2.0,
+    "paper_max_pct": 18.5
+   },
+   {
+    "pair_key": "9+24",
+    "deflection_min_pct": 15.28,
+    "deflection_max_pct": 36.52,
+    "paper_min_pct": -18.5,
+    "paper_max_pct": 9.5
+   },
+   {
+    "pair_key": "10+25",
+    "deflection_min_pct": 14.34,
+    "deflection_max_pct": 33.47,
+    "paper_min_pct": -30.0,
+    "paper_max_pct": 5.0
+   },
+   {
+    "pair_key": "11+26",
+    "deflection_min_pct": 16.18,
+    "deflection_max_pct": 30.47,
+    "paper_min_pct": 5.5,
+    "paper_max_pct": -20.0
+   },
+   {
+    "pair_key": "12+27",
+    "deflection_min_pct": 11.74,
+    "deflection_max_pct": 26.33,
+    "paper_min_pct": -36.0,
+    "paper_max_pct": -20.5
+   },
+   {
+    "pair_key": "13+28",
+    "deflection_min_pct": 13.4,
+    "deflection_max_pct": 31.03,
+    "paper_min_pct": -60.0,
+    "paper_max_pct": -38.0
+   },
+   {
+    "pair_key": "14+29",
+    "deflection_min_pct": 25.26,
+    "deflection_max_pct": 52.38,
+    "paper_min_pct": 2.0,
+    "paper_max_pct": -29.0
+   },
+   {
+    "pair_key": "15+30",
+    "deflection_min_pct": 33.81,
+    "deflection_max_pct": 66.62,
+    "paper_min_pct": -57.0,
+    "paper_max_pct": 0.0
+   },
+   {
+    "pair_key": "16+31",
+    "deflection_min_pct": 30.97,
+    "deflection_max_pct": 75.99,
+    "paper_min_pct": -36.5,
+    "paper_max_pct": 0.0
+   }
+  ]
+ },
+ "figure_8": [
+  {
+   "stage": "Baseline",
+   "repro_max_in": 0.020507,
+   "repro_mean_in": 0.010839,
+   "repro_order_of_magnitude": -2,
+   "paper_colorbar_max_in": 0.03,
+   "removed_by": "rb_compute_average",
+   "action": "inspection deviation s_k relative to the nominal CAD surface"
+  },
+  {
+   "stage": "Corrected Pathing Deviation",
+   "repro_max_in": 0.017656,
+   "repro_mean_in": 0.007242,
+   "repro_order_of_magnitude": -3,
+   "paper_colorbar_max_in": 0.012,
+   "removed_by": "rb_compute_pathing_dev",
+   "action": "toolpath update removes the path-tracking component p_k = v_k / 2"
+  },
+  {
+   "stage": "Reduced Deflection",
+   "repro_max_in": 0.008631,
+   "repro_mean_in": 0.003985,
+   "repro_order_of_magnitude": -3,
+   "paper_colorbar_max_in": 0.008,
+   "removed_by": "rb_compute_residual_systematic",
+   "action": "parameter tuning towards the twin's low-compliance set removes c_k"
+  },
+  {
+   "stage": "Tool Wear Compensated",
+   "repro_max_in": 0.002096,
+   "repro_mean_in": 0.001286,
+   "repro_order_of_magnitude": -3,
+   "paper_colorbar_max_in": 0.0015,
+   "removed_by": "rb_compute_process_variability",
+   "action": "bounded drift offsets t_k remove w_k^d; the dispersion w_k^eps is not compensable"
+  }
+ ],
+ "surrogate_fit_r2": 0.5626,
+ "loop_runtime_s": 0.009
+}

@@ -1,0 +1,138 @@
+# Per-model profiles for the deterministic simulated LLM backend (Section 4.4).
+#
+# These are NOT free parameters fitted to the outcome. Each profile has exactly two
+# mechanistic parameters:
+#
+#   r_step  : P(a single tool call is emitted with the correct tool id AND valid args)
+#   o_chain : P(dependency ordering and intermediate-result propagation is correct for
+#             one additional step, when the whole chain must be produced in one shot)
+#
+# The benchmark fits r_step and o_chain from the paper's reported L1 and L2 pass rates
+# (closed form, see src/maka/benchmark/calibration.py) and then PREDICTS L3. The
+# predicted-vs-reported L3 residual is reported as evidence for the mechanism model.
+#
+# `reported` holds the numbers read from the paper and is used only for the overlay
+# charts / delta tables, never to compute a reproduced metric.
+
+defaults:
+  r_step: 0.90
+  o_chain: 0.55
+  critic_detection: 0.93      # P(CRA flags a genuinely broken candidate)
+  critic_false_flag: 0.04     # P(CRA flags an already-valid candidate)
+  repair_success: 0.82        # P(re-issued instruction fixes the flagged defect)
+  routing_error: 0.05         # P(CA routes to the wrong downstream agent)
+  kg_prior_hit: 0.35          # P(a fact of the four-document corpus is recalled from
+                              # parametric memory alone); ASSUMPTION, Section 4.4.3 no-KG arm
+
+models:
+  GPT-OSS-20b:
+    family: "gpt-oss"
+    params_b: 20
+    reported:
+      tool_use_pass_rate:
+        L1: { single: 100.0, maka: 100.0, uplift: 0.0 }
+        L2: { single: 33.3,  maka: 100.0, uplift: 66.7 }
+        L3: { single: 0.0,   maka: 32.0,  uplift: 32.0 }
+      critic_f1: { with_critic: 0.6571, without_critic: 0.2492, gain: 0.4079 }
+      critic_recovery: { improved_tools_pct: 34.67, reduced_missing_pct: 38.67, full_recovery_pct: 45.0 }
+      kg_open_ended: { gain: 0.2418 }
+      kg_mcq: { gain: null }
+
+  Granite-4H-Tiny:
+    family: "granite"
+    params_b: 4
+    reported:
+      tool_use_pass_rate:
+        L1: { single: 96.0,  maka: 100.0, uplift: 4.0 }
+        L2: { single: 41.7,  maka: 100.0, uplift: 58.3 }
+        L3: { single: 0.0,   maka: 32.0,  uplift: 32.0 }
+      critic_f1: { with_critic: 0.5722, without_critic: 0.3032, gain: 0.2690 }
+      critic_recovery: { improved_tools_pct: null, reduced_missing_pct: null, full_recovery_pct: null }
+      kg_open_ended: { gain: 0.0911 }
+      kg_mcq: { gain: null }
+
+  Ministral3-14b:
+    family: "ministral"
+    params_b: 14
+    reported:
+      tool_use_pass_rate:
+        L1: { single: 100.0, maka: 100.0, uplift: 0.0 }
+        L2: { single: 62.5,  maka: 100.0, uplift: 37.5 }
+        L3: { single: 0.0,   maka: 32.0,  uplift: 32.0 }
+      critic_f1: { with_critic: 0.7200, without_critic: 0.2840, gain: 0.4360 }
+      critic_recovery: { improved_tools_pct: null, reduced_missing_pct: null, full_recovery_pct: null }
+      kg_open_ended: { gain: 0.0175 }
+      kg_mcq: { gain: null }
+
+  Qwen3-VL-30b:
+    family: "qwen3-vl"
+    params_b: 30
+    reported:
+      tool_use_pass_rate:
+        L1: { single: 96.0,  maka: 100.0, uplift: 4.0 }
+        L2: { single: 33.3,  maka: 100.0, uplift: 66.7 }
+        L3: { single: 0.0,   maka: 32.0,  uplift: 32.0 }
+      critic_f1: { with_critic: 0.7511, without_critic: 0.3137, gain: 0.4374 }
+      critic_recovery: { improved_tools_pct: 78.67, reduced_missing_pct: 84.0, full_recovery_pct: 81.08 }
+      kg_open_ended: { gain: 0.0048 }
+      kg_mcq: { gain: null }
+
+  Qwen3-VL-4b:
+    family: "qwen3-vl"
+    params_b: 4
+    reported:
+      tool_use_pass_rate:
+        L1: { single: 96.0,  maka: 100.0, uplift: 4.0 }
+        L2: { single: 37.5,  maka: 100.0, uplift: 62.5 }
+        L3: { single: 0.0,   maka: 32.0,  uplift: 32.0 }
+      critic_f1: { with_critic: 0.6400, without_critic: 0.2931, gain: 0.3469 }
+      critic_recovery: { improved_tools_pct: null, reduced_missing_pct: null, full_recovery_pct: null }
+      kg_open_ended: { gain: 0.2262 }
+      kg_mcq: { gain: 0.1600 }
+
+  Qwen3-VL-8b:
+    family: "qwen3-vl"
+    params_b: 8
+    reported:
+      tool_use_pass_rate:
+        L1: { single: 80.0,  maka: 100.0, uplift: 20.0 }
+        L2: { single: 12.5,  maka: 100.0, uplift: 87.5 }
+        L3: { single: 0.0,   maka: 52.0,  uplift: 52.0 }
+      critic_f1: { with_critic: 0.6778, without_critic: 0.3082, gain: 0.3696 }
+      critic_recovery: { improved_tools_pct: null, reduced_missing_pct: null, full_recovery_pct: null }
+      kg_open_ended: { gain: 0.1829 }
+      kg_mcq: { gain: 0.1600 }
+
+# Section 5 aggregates, stated exactly in the paper text.
+aggregates:
+  tool_use:
+    max_uplift_L2_pct: 87.5
+    min_uplift_L3_pct: 32.0
+  critic:
+    without_critic_f1_band: [0.2492, 0.3137]
+    with_critic_f1_band: [0.5722, 0.7511]
+    mean_f1_without_critic: 0.2919
+    mean_f1_with_critic: 0.6697
+    improved_tools_pct: 58.67
+    reduced_missing_pct: 62.22
+    full_recovery_pct: 61.19
+    paired_trials: 450
+    degraded_trials: 423
+  kg:
+    open_ended_mean_no_kg: 0.3462
+    open_ended_mean_kg: 0.4736
+    open_ended_gain: 0.1274
+    open_ended_time_no_kg_s: 0.7305
+    open_ended_time_kg_s: 2.6496
+    open_ended_time_gain_s: 1.9191
+    mcq_mean_acc_no_kg: 0.4733
+    mcq_mean_acc_kg: 0.5733
+    mcq_gain: 0.1000
+    mcq_time_no_kg_s: 0.2413
+    mcq_time_kg_s: 1.6002
+    mcq_time_gain_s: 1.3588
+    mcq_best_kg_accuracy: 0.7067
+  case_study:
+    loop_runtime_s: 4.3
+    deviation_before_order: 1.0e-2
+    deviation_after_order: 1.0e-3

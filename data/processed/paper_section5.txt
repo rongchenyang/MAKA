@@ -1,0 +1,134 @@
+5 Experimental Results
+MAKA was implemented in Python with a PostgreSQL backend used to store and query the machining knowledge
+graph. We report results in the same order as the experimental design: (i) tool-use reliability on rotor blade analytics
+tools, (ii) critic ablation under degraded routing, (iii) KG grounding ablation on quantitative machining QA, and (iv) an
+end-to-end case study demonstrating how inspection- and twin-derived signals are translated into staged compensation
+actions verified in the digital twin.
+We first evaluate whether the agent can correctly select and sequence rotor blade analysis tools needed
+to compute deviation components and compensation values from inspection data. Queries require com-
+posing tools such as rb_compute_surface_dev, rb_compute_pathing_dev, rb_compute_wear_drift,
+rb_compute_process_variability, and rb_compute_residual_systematic under increasing tool-chain depth
+(L1–L3). Tool-use pass rate (%) is computed against expert reference scripts, counting a query as correct only when
+required tools are called with valid arguments and in dependency-consistent order.
+12
+Physics-Grounded Agents for Trustworthy Manufacturing
+Figure 4: Comparison between MAKA and a single large language model in terms of pass rate (%) for correct tool
+usage.
+Table 4: Example of querying tool compensation using the MAKA framework.
+Execution (CLI):
+Central Agent –- What would you like to do?
+> load ’./Inspection_Aggregated.csv’ and give me compensation for parts 4 to 16
+Model analysis:
+The fileInspection_Aggregated.csvis loaded, pairwise statistics are computed, and tool compensation values are returned for inspection pairs 4–16. Here,Trc
+denotes tool radius compensation andTlcdenotes tool length compensation:
+Pair Key Trc Tlc
+2+17 0.001164 0.002497
+3+18 0.001030 0.002209
+4+19 0.001063 0.002280
+5+20 0.001104 0.002367
+6+21 0.001138 0.002440
+7+22 0.001253 0.002686
+8+23 0.001466 0.003144
+9+24 0.001290 0.002766
+10+25 0.001356 0.002909
+11+26 0.001513 0.003245
+12+27 0.001475 0.003163
+13+28 0.001556 0.003337
+14+29 0.001670 0.003581
+15+30 0.001528 0.003278
+16+31 0.001620 0.003474
+Figure 4 summarizes pass rates across three levels of tool-use depth (25 questions per level) and multiple open-
+source tool-trained models (GPT-OSS-20b, Granite-4H-Tiny, Ministral3-14b, Qwen3-VL-30b, Qwen3-VL-4b, and
+Qwen3-VL-8b). For L1 questions requiring a single tool invocation, both MAKA and single-LLM baselines achieve
+high pass rates, including perfect performance for stronger models such as GPT-OSS-20b and Ministral3-14b, while
+MAKA provides additional uplifts for weaker models (up to 20% for Qwen3-VL-8b). As tool-use depth increases,
+differences become more pronounced: MAKA provides substantially larger gains on L2 (two dependent calls with
+correct intermediate propagation) and L3 (three or more calls with longer-horizon state tracking), where single-LLM
+baselines more frequently fail due to incorrect sequencing, invalid arguments, or loss of intermediate state. Overall,
+these results indicate that MAKA’s coordination and cross-step verification primarily reduce orchestration failures in
+compositional tool-use tasks rather than simply improving single-step tool execution.
+Table 4 shows an example interaction in which the user requests compensation values over a selected part window.
+MAKA loads the aggregated inspection file, computes required pairwise statistics, and returns compensation values at
+each inspection pair key. This example is representative of the tool-use setting evaluated in Figure 4: the agent must
+map a high-level request onto the correct rotor blade tools, respect dependencies among intermediate computations, and
+return numerically valid outputs in the expected format.
+Figure 5 reports the critic-agent evaluation described in Section 4.4.2. Each query is executed twice under matched
+conditions (critic-enabled vs no-critic), and deterministic first-step degradation removes a fraction of tool hints to
+probe recovery under orchestration stress. Across GPT-OSS-20b, Granite-4H-Tiny, Ministral3-14b, Qwen3-VL-30b,
+Qwen3-VL-4b, and Qwen3-VL-8b, each model is tested on 75 paired queries (450 paired trials total). Of these, 423
+trials are degraded (some queries have no removable hints under the perturbation rule), enabling direct measurement
+13
+Physics-Grounded Agents for Trustworthy Manufacturing
+a) b)
+Figure 5: Critic agent ablation across six base models comparing critic-enabled and no-critic execution. (a) Average
+tool-selection F1 for each model with critic versus without critic. (b) Critic-value metrics from paired runs: improved
+tools (%), reduced missing required tools (%), and full recovery (%) under degraded routing conditions.
+a) b)
+Figure 6: Knowledge graph evaluation across six base models using paired runs with and without KG retrieval. (a)
+Open-ended quantitative performance: average numerical score versus average time per question. (b) Multiple-choice
+performance: accuracy versus average time per question. Connected pairs show the shift from no-KG to with-KG,
+illustrating quality gains and inference-time overhead.
+of repair behavior under missing-dependency conditions. As shown in Figure 5a), the no-critic condition remains
+confined to a low F1 band between 0.2492 and 0.3137, whereas the critic-enabled condition rises to 0.5722 through
+0.7511, and mean F1 increases from 0.2919 to 0.6697 across models. Absolute F1 gains are +0.2690 (Granite-4H-Tiny),
++0.4360 (Ministral3-14b), +0.4079 (GPT-OSS-20b), +0.4374 (Qwen3-VL-30b), +0.3469 (Qwen3-VL-4b), and +0.3696
+(Qwen3-VL-8b). Figure 5b) clarifies the mechanism: critic-enabled runs improve tool quality on 58.67% of paired
+trials on average, reduce missing required tools on 62.22%, and achieve full recovery on 61.19% of degraded trials.
+Qwen3-VL-30b exhibits the strongest recovery profile (78.67% improved tools, 84.00% reduced missing, 81.08% full
+recovery), while even the weakest recovery profile remains positive (GPT-OSS-20b at 34.67%, 38.67%, and 45.00%).
+These results show that the critic functions as an explicit reliability layer that repairs missing dependencies, corrects
+incomplete tool chains, and prevents early routing errors from propagating into final answers.
+Figure 6 summarizes paired KG versus no-KG evaluation across the same six base models using 75 questions per
+model in each task format. In Figure 6a), every model moves from the no-KG point to a higher numeric score with KG
+enabled, increasing the cross-model mean from 0.3462 to 0.4736 (+0.1274), while average time per question increases
+from 0.7305 s to 2.6496 s (+1.9191 s). The largest open-ended gains occur for GPT-OSS-20b (+0.2418), Qwen3-VL-4b
+(+0.2262), and Qwen3-VL-8b (+0.1829). Granite-4H-Tiny improves moderately (+0.0911), while Qwen3-VL-30b and
+Ministral3-14b show smaller but still positive gains (+0.0048 and +0.0175), consistent with stronger no-KG baselines
+14
+Physics-Grounded Agents for Trustworthy Manufacturing
+and diminishing marginal returns when parametric knowledge is already strong. In Figure 6b), the same trend appears
+for multiple-choice accuracy: mean accuracy rises from 0.4733 to 0.5733 (+0.1000), with average latency increasing
+from 0.2413 s to 1.6002 s (+1.3588 s). The largest MCQ uplifts are Qwen3-VL-4b and Qwen3-VL-8b (+0.1600
+each), and GPT-OSS-20b both improves (+0.1200) and achieves the highest with-KG accuracy (0.7067). Overall, KG
+grounding provides reliable average gains in quantitative correctness and answer selection, with the largest benefits
+concentrated in models that most need external numeric evidence integration, and with a stable and interpretable latency
+tradeoff.
+We close with an end-to-end case study that follows a complete MAKA loop from digital twin evidence and inspection
+measurements to a staged compensation plan that is verified in a high-fidelity digital twin prior to any shop-floor
+deployment. The intent is not to claim that any single simulation output numerically reproduces the scan data point
+by point. Instead, this case study shows that MAKA can extract directional guidance from physics-based simulation,
+reconcile that guidance with measured deviation structure and its evolution across parts, and translate the combined
+evidence into compensation actions that are auditable and bounded by uncertainty.
+In this case study, MAKA receives three complementary inputs. ThirdWave provides deflection fields that indicate
+where the blade is most compliant and how sensitive that compliance is to changes in spindle speed and feed. The
+inspection scans provide the ground-truth geometric error signal relative to the nominal model at paired locations across
+the pressure and suction sides, revealing where systematic shape bias concentrates on the blade. Multi-part statistics
+derived from the inspection history summarize systematic evolution and dispersion at each inspection pair. MAKA
+uses these as proxies for wear-driven changes and process instability. These signals serve distinct roles. Simulation
+supplies a physics-based sensitivity map. Inspection supplies the realized error topology. Drift and variability provide a
+confidence and risk envelope that governs how aggressively compensation should be applied.
+Figure 7 shows ThirdWave deflection simulations for two representative parameter sets selected to contrast an original
+Siemens NX recommendation with an alternative derived from expert machinist practice. Tool geometry, engagement
+conditions, and fixturing are held constant so the differences in the predicted fields are primarily attributable to spindle
+speed and feed. Beyond identifying a single minimum-displacement value, the simulations act as a screening mechanism
+that localizes deformation hot spots along the blade and establishes which parameter regimes are likely to reduce
+compliance-driven error. In thin-walled blade regions that behave like a cantilever, reductions in feed per tooth typically
+reduce cutting force peaks and can suppress elastic deflection, while increases in cutting speed can introduce thermal
+and wear considerations that must be evaluated in parallel. For this reason, MAKA treats the best-performing parameter
+set in the simulation as a candidate operating point that must be contextualized against stability, tool life, coolant
+strategy, and machine capability rather than as a universally optimal choice.
+Table 5 illustrates how MAKA converts the deflection visualization into an actionable recommendation in response to a
+natural language request. The agent identifies the minimum-displacement candidate across the shown parameter grid
+and then enumerates deployment considerations that are consistent with machining constraints. This step is important
+for closing the loop between physics and process engineering. The twin narrows the candidate space toward lower
+deformation sensitivity, and the KG-grounded considerations make explicit the failure modes that can negate those
+gains in practice, including accelerated wear at higher SFM, chatter margins, surface integrity effects, and coolant
+demands. MAKA therefore does not stop at ranking parameter sets. It surfaces the trade-offs that an engineer would
+normally check before committing to an update.
+While deflection screening addresses deformation sensitivity, inspection history is required to separate stable, com-
+pensable bias from evolving behavior that should be handled conservatively. Table 6 shows how MAKA analyzes a
+wear-percentage envelope derived from inspection deviations over a selected part window. The key analytical signal is
+the envelope shape across inspection pairs. A narrow separation between minimum and maximum curves indicates
+that evolution is relatively consistent and can be treated as bounded drift. Widening separation indicates growing
+instability or mixed contributors that are not captured by a single drift trajectory. Envelope widening is a warning
+flag. It reduces confidence in applying aggressive offsets at th

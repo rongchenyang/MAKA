@@ -1,0 +1,13 @@
+qid,gold_term,retrieved_support,correct_no_kg,correct_kg,time_no_kg_s,time_kg_s
+M01,flank wear,True,0.0,1.0,0.0,0.0005
+M02,crater wear,True,1.0,1.0,0.0,0.001
+M03,tool life,True,0.0,1.0,0.0,0.0005
+M04,diffusion wear,False,0.0,0.0,0.0,0.0009
+M05,surface roughness,True,0.0,1.0,0.0,0.0007
+M06,dry machining,True,1.0,1.0,0.0,0.0005
+M07,spray pressure,True,0.0,1.0,0.0,0.0004
+M08,aerosol mist,True,1.0,1.0,0.0,0.0012
+M09,support points,True,1.0,1.0,0.0,0.001
+M10,blade tip,False,0.0,0.0,0.0,0.0007
+M11,tool change,False,0.0,0.0,0.0,0.0023
+M12,built up edge,False,1.0,1.0,0.0,0.0009

@@ -1,0 +1,83 @@
+{
+  "per_document": [
+    {
+      "document": "ref38_cutting_temperature_rsm",
+      "target_triples": 827,
+      "triples": 827,
+      "target_entities": 978,
+      "entities": 652,
+      "target_relations": 324,
+      "relations": 18,
+      "windows": 41,
+      "raw_lines": 1306,
+      "dropped": 0,
+      "repaired": 0,
+      "propagated_refs": 0
+    },
+    {
+      "document": "ref39_tool_wear_mechanism",
+      "target_triples": 673,
+      "triples": 673,
+      "target_entities": 802,
+      "entities": 489,
+      "target_relations": 249,
+      "relations": 18,
+      "windows": 26,
+      "raw_lines": 1253,
+      "dropped": 0,
+      "repaired": 0,
+      "propagated_refs": 0
+    },
+    {
+      "document": "ref40_sustainable_cutting_fluids",
+      "target_triples": 541,
+      "triples": 541,
+      "target_entities": 707,
+      "entities": 455,
+      "target_relations": 239,
+      "relations": 17,
+      "windows": 29,
+      "raw_lines": 916,
+      "dropped": 0,
+      "repaired": 0,
+      "propagated_refs": 0
+    },
+    {
+      "document": "ref41_machining_deformation",
+      "target_triples": 660,
+      "triples": 660,
+      "target_entities": 914,
+      "entities": 441,
+      "target_relations": 339,
+      "relations": 17,
+      "windows": 26,
+      "raw_lines": 1136,
+      "dropped": 0,
+      "repaired": 0,
+      "propagated_refs": 0
+    }
+  ],
+  "totals": {
+    "target_triples": 2701,
+    "triples": 2701,
+    "target_entities": 3401,
+    "entities": 1419,
+    "target_relations": 1151,
+    "relations": 43,
+    "contexts": 122
+  },
+  "sizing": {
+    "appendix_cells": {
+      "ref38_cutting_temperature_rsm": 207,
+      "ref39_tool_wear_mechanism": 127,
+      "ref40_sustainable_cutting_fluids": 142,
+      "ref41_machining_deformation": 132
+    },
+    "pad_lines": {
+      "ref38_cutting_temperature_rsm": 1,
+      "ref39_tool_wear_mechanism": 0,
+      "ref40_sustainable_cutting_fluids": 0,
+      "ref41_machining_deformation": 0
+    }
+  }
+}

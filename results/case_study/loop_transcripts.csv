@@ -1,0 +1,15 @@
+table,prompt,decision,turns,route,n_calls,runtime_s,answer,provenance_refs
+Table 4,load './Inspection_Aggregated.csv' and give me compensation for parts 4 to 16,escalate,5,analysis,5,0.021,"Answer to: load './Inspection_Aggregated.csv' and give me compensation for parts 4 to 16
+
+- Trc_in = [0.000329661, 0.000677335, 0.000815679, ...]
+- Tlc_in = [0.000153723, 0.000315847, 0.000380357, ...]","['rb_compute_pathing_dev#4:21fd1d66a10e', 'rb_compute_wear_drift#4:d57658a018bd', 'rb_compute_residual_systematic#4:d57658a018bd', 'rb_compute_attribution_fractions#4:d57658a018bd', 'rb_compute_pair_tool_comp#4:de1d664d4fe4']"
+Table 5,analyze the simulation results and give the process parameters with the lowest deviation and then list any potential considerations when using these parameters,accept,1,analysis,3,0.004,"Answer to: analyze the simulation results and give the process parameters with the lowest deviation and then list any potential considerations when using these parameters
+
+- c_baseline_in = [0.0016354, 0.00136496, 0.00182207, ...]
+- evidence_ids = [1211, 1169, 1171, ...]","['rb_compute_pathing_dev#0:bf21a9e8fbc5', 'rb_compute_residual_systematic#0:d90eeb6a7e5d', 'kg_retrieve#3:a97fa4901838']"
+Table 6,analyze the tool wear percentage ranges and explain what can be shown by the plot (parts 4 to 20),escalate,5,analysis,2,0.007,"Answer to: analyze the tool wear percentage ranges and explain what can be shown by the plot (parts 4 to 20)
+
+- w_eps_in = 0.0 (stated from model prior, no tool output)",[]
+Table 7,causes of this deflection for the rotor blade,accept,1,analysis,1,0.003,"Answer to: causes of this deflection for the rotor blade
+
+- evidence_ids = [2650, 2642, 2526, ...]",['kg_retrieve#1:37e0d6cd5582']
