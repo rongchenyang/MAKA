@@ -199,34 +199,66 @@ class OfflineExtractor:
 
 
 class LlmExtractor:  # pragma: no cover - requires a running model server
-    """OpenAI-compatible extractor, i.e. the configuration used in the paper."""
+    """OpenAI-compatible extractor, i.e. the configuration used in the paper.
+
+    Falls back to environment variables (MAKA_LLM_BASE_URL, MAKA_LLM_MODEL,
+    MAKA_LLM_API_KEY) so that the DeepSeek backend wired in .env.bridge is used
+    automatically when no explicit kwargs are passed.
+    """
 
     name = "lm_studio"
 
-    def __init__(self, base_url: str = "http://localhost:1234/v1",
-                 model: str = "gpt-oss-120b", timeout_s: int = 180):
-        self.base_url = base_url.rstrip("/")
-        self.model = model
+    def __init__(self, base_url: str | None = None,
+                 model: str | None = None,
+                 api_key: str | None = None,
+                 timeout_s: int = 180):
+        import os
+        from ..config import get_config
+        cfg = get_config()["llm"]
+        env = os.environ
+        self.base_url = (base_url or env.get("MAKA_LLM_BASE_URL") or cfg.get("base_url",
+                         "http://localhost:1234/v1")).rstrip("/")
+        self.model = model or env.get("MAKA_LLM_MODEL") or "gpt-oss-120b"
+        self.api_key = api_key or env.get("MAKA_LLM_API_KEY") or cfg.get("api_key")
         self.timeout_s = timeout_s
 
     def extract_lines(self, window: Window) -> list[str]:
+        import time
         import requests
 
-        resp = requests.post(
-            f"{self.base_url}/chat/completions",
-            json={
-                "model": self.model,
-                "messages": [{"role": "user", "content": window.prompt()}],
-                "temperature": 0.0,
-            },
-            timeout=self.timeout_s,
-        )
-        resp.raise_for_status()
-        content = resp.json()["choices"][0]["message"]["content"]
-        return [ln for ln in content.split("\n") if ln.strip()]
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": window.prompt()}],
+            "temperature": 0.0,
+        }
+        last_exc = None
+        for attempt in range(3):
+            try:
+                resp = requests.post(
+                    f"{self.base_url}/chat/completions",
+                    json=payload,
+                    headers=headers,
+                    timeout=self.timeout_s,
+                )
+                resp.raise_for_status()
+                content = resp.json()["choices"][0]["message"]["content"]
+                # strip any markdown code-fence the model may add
+                content = re.sub(r"```[a-z]*\n?", "", content)
+                return [ln for ln in content.split("\n")
+                        if ln.strip() and "\t" in ln]
+            except Exception as exc:
+                last_exc = exc
+                wait = 5 * (attempt + 1)
+                print(f"    [retry {attempt+1}/3 in {wait}s] {type(exc).__name__}: {exc}")
+                time.sleep(wait)
+        print(f"    [window {window.index} failed after 3 attempts, skipping]")
+        return []
 
 
 def make_extractor(backend: str = "offline_template", **kw):
-    if backend == "lm_studio":
+    if backend in ("lm_studio", "openai_compat", "deepseek"):
         return LlmExtractor(**kw)
     return OfflineExtractor()

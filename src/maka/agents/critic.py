@@ -83,9 +83,27 @@ class CriticAgent:
         """Rule-level violations, computed without any model call."""
         issues: list[str] = []
         issues += self._check_intent(query, analysis)
+        issues += self._check_execution(analysis)
         issues += self._check_tool_grounding(answer, analysis)
         issues += self._check_evidence_grounding(answer, evidence)
         issues += self._check_safety(analysis)
+        return issues
+
+    def _check_execution(self, analysis: Any) -> list[str]:
+        """A failed or unbound tool step can never be presented as a grounded answer."""
+        if analysis is None:
+            return []
+        issues: list[str] = []
+        failed = getattr(analysis, "failed_steps", None) or []
+        if failed:
+            details = ", ".join(
+                f"{step.tool}: {step.error or 'failed'}" for step in failed[:3]
+            )
+            issues.append("tool grounding: tool execution failed: " + details)
+        binding_errors = getattr(analysis, "binding_errors", None) or []
+        if binding_errors:
+            issues.append("tool grounding: argument binding failed: "
+                          + "; ".join(str(error) for error in binding_errors[:3]))
         return issues
 
     def _check_intent(self, query: str, analysis: Any) -> list[str]:
@@ -184,6 +202,19 @@ class CriticAgent:
         decision = str(body.get("decision", DECISION_ACCEPT))
         if decision not in (DECISION_ACCEPT, DECISION_REVISE, DECISION_ESCALATE):
             decision = DECISION_ESCALATE if findings else DECISION_ACCEPT
+
+        # Hard safety gates: a failed tool step must never be accepted; revision is
+        # bounded by L for both tracks, not only by the simulated backend's policy.
+        analysis_failed = bool(
+            analysis is not None
+            and ((getattr(analysis, "failed_steps", None) or [])
+                 or (getattr(analysis, "binding_errors", None) or []))
+        )
+        if analysis_failed and decision == DECISION_ACCEPT:
+            decision = (DECISION_ESCALATE if n_revise >= self.budget_L
+                        else DECISION_REVISE)
+        if decision == DECISION_REVISE and n_revise >= self.budget_L:
+            decision = DECISION_ESCALATE
 
         state.critique_invocations = n_revise + (1 if decision == DECISION_REVISE else 0)
         state.log("critic", f"decision.{decision}", n_issues=len(findings),

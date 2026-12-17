@@ -1,0 +1,220 @@
+"""Single-section paper blade built from the ORIGINAL Rotor37 B-spline section.
+
+The preceding single-section macro discretized the section into 180 points and
+lofted polygons, which produced hundreds of edges and a wire-like, faceted
+display.  This version instead copies the original B-spline section wire and
+applies only rigid transformations and uniform YZ scaling.  The loft therefore
+keeps smooth B-spline faces, like the imported Rotor37 STEP.
+
+Run in the FreeCAD document that still contains the 0.001-scaled Rotor37:
+  exec(open(r"D:\\桌面\\MAKA\\digital_twin\\phase1\\freecad_build_r37_single_section_bspline.FCMacro", encoding="utf-8").read())
+"""
+
+import math
+
+import FreeCAD as App
+import Part
+from FreeCAD import Vector
+
+
+OUT_STEP = r"D:\桌面\MAKA\digital_twin\phase1\output\rotor37_paper3in_single_section_bspline.step"
+OUT_FCSTD = r"D:\桌面\MAKA\digital_twin\phase1\output\rotor37_paper3in_single_section_bspline.FCStd"
+
+TARGET_SPAN_MM = 76.2
+ROOT_CHORD_MM = 25.4
+TIP_CHORD_MM = 15.24
+ROOT_TWIST_DEG = 15.0
+TIP_TWIST_DEG = 5.0
+
+
+def find_source():
+    for doc in App.listDocuments().values():
+        obj = doc.getObject("Part__Feature")
+        if obj is not None and hasattr(obj, "Shape") and len(obj.Shape.Solids) == 1:
+            return obj
+    doc = App.ActiveDocument
+    if doc is None:
+        raise RuntimeError(
+            "No active FreeCAD document. Open the scaled Rotor37 document "
+            "(containing Part__Feature), or open the final "
+            "rotor37_paper3in_single_section_bspline.FCStd instead."
+        )
+    obj = doc.getObject("Part__Feature")
+    if obj is not None and hasattr(obj, "Shape") and len(obj.Shape.Solids) == 1:
+        return obj
+    candidates = [
+        o for o in doc.Objects
+        if hasattr(o, "Shape") and len(o.Shape.Solids) == 1 and o.Shape.isValid()
+    ]
+    if not candidates:
+        raise RuntimeError("No single valid solid found")
+    return candidates[0]
+
+
+def largest_section(shape, x):
+    parts = shape.slice(Vector(1, 0, 0), x)
+    if not parts:
+        raise RuntimeError("Empty section")
+    return max(parts, key=lambda s: s.BoundBox.YLength * s.BoundBox.ZLength)
+
+
+def as_wire(section):
+    """MakeLoft needs a single Wire, not a Compound of edges."""
+    wires = list(section.Wires)
+    if not wires:
+        return Part.Wire(section.Edges)
+    if len(wires) == 1:
+        return wires[0]
+    return max(wires, key=lambda w: w.BoundBox.YLength * w.BoundBox.ZLength)
+
+
+def drop_duplicates(points):
+    out = []
+    for p in points:
+        q = (p.x, p.y, p.z)
+        if not out or (abs(out[-1][0] - q[0]) > 1e-9 or
+                       abs(out[-1][1] - q[1]) > 1e-9 or
+                       abs(out[-1][2] - q[2]) > 1e-9):
+            out.append(q)
+    return out
+
+
+def section_points(sec):
+    pts = []
+    if hasattr(sec, "discretize"):
+        try:
+            pts = list(sec.discretize(Number=240))
+        except Exception:
+            pts = []
+    if not pts:
+        for edge in sec.Edges:
+            pts.extend(edge.discretize(Number=60))
+    if len(pts) < 4:
+        raise RuntimeError("Section has too few points")
+    return drop_duplicates(pts)
+
+
+def move_matrix(dx, dy, dz):
+    m = App.Matrix()
+    m.move(dx, dy, dz)
+    return m
+
+
+def rot_x_matrix(angle_rad):
+    m = App.Matrix()
+    m.rotateX(angle_rad)
+    return m
+
+
+def scale_yz_matrix(factor):
+    m = App.Matrix()
+    m.scale(1.0, factor, factor)
+    return m
+
+
+def transform(shape, matrix):
+    return shape.copy().transformGeometry(matrix)
+
+
+def main():
+    src = find_source()
+    shape = src.Shape
+    bb = shape.BoundBox
+    x_mid = bb.XMin + 0.50 * (bb.XMax - bb.XMin)
+
+    raw_section = largest_section(shape, x_mid)
+    sec = as_wire(raw_section)
+    print("section type:", raw_section.ShapeType,
+          "wires:", len(raw_section.Wires),
+          "edges:", len(raw_section.Edges),
+          "closed:", sec.isClosed(), "valid:", sec.isValid())
+    points = section_points(sec)
+
+    # Find the chord direction of the original B-spline section.
+    best_d2 = -1.0
+    best_pair = (points[0], points[0])
+    for i in range(len(points)):
+        y1, z1 = points[i][1], points[i][2]
+        for j in range(i + 1, len(points)):
+            y2, z2 = points[j][1], points[j][2]
+            d2 = (y2 - y1) ** 2 + (z2 - z1) ** 2
+            if d2 > best_d2:
+                best_d2 = d2
+                best_pair = (points[i], points[j])
+    (_, y1, z1), (_, y2, z2) = best_pair
+    chord_angle = math.atan2(z2 - z1, y2 - y1)
+    chord = math.sqrt(best_d2)
+    if chord <= 0:
+        raise RuntimeError("Invalid master chord")
+
+    center = sec.BoundBox.Center
+    # Move the section to the origin, align its chord with +Y, then scale/twist.
+    recenter = move_matrix(-center.x, -center.y, -center.z)
+    align = rot_x_matrix(-chord_angle)
+
+    n_sections = 17
+    wires = []
+    for i in range(n_sections):
+        u = i / (n_sections - 1)
+        x = TARGET_SPAN_MM * u
+        target_chord = ROOT_CHORD_MM + (TIP_CHORD_MM - ROOT_CHORD_MM) * u
+        factor = target_chord / chord
+        twist = math.radians(ROOT_TWIST_DEG + (TIP_TWIST_DEG - ROOT_TWIST_DEG) * u)
+
+        wire = transform(sec, recenter)
+        wire = transform(wire, align)
+        wire = transform(wire, scale_yz_matrix(factor))
+        wire = transform(wire, rot_x_matrix(twist))
+        wire = transform(wire, move_matrix(x, 0.0, 0.0))
+        wires.append(wire)
+
+    blade = None
+    for ruled in (True, False):
+        candidate = Part.makeLoft(wires, True, ruled, False)
+        print("loft ruled=%s -> solids=%d valid=%s" % (
+            ruled, len(candidate.Solids), candidate.isValid()))
+        if candidate.isValid() and len(candidate.Solids) == 1:
+            blade = candidate
+            break
+    if blade is None:
+        raise RuntimeError(
+            "Loft produced no valid single solid; try fewer sections or a closed wire"
+        )
+
+    # Paper-style root platform, fitting a 1 1/4 in stock.
+    pl = 0.40 * 25.4
+    pw = 1.10 * 25.4
+    ph = 0.55 * 25.4
+    platform = Part.makeBox(
+        pl + 0.5, pw, ph, Vector(-pl, -pw / 2.0, -ph / 2.0)
+    )
+    try:
+        final = blade.fuse(platform).removeSplitter()
+    except Exception:
+        final = Part.makeCompound([blade, platform])
+
+    out_doc = App.newDocument("Rotor37PaperBSpline")
+    out_obj = out_doc.addObject("Part::Feature", "Rotor37PaperBSpline")
+    out_obj.Shape = final
+    out_doc.recompute()
+
+    if App.GuiUp:
+        try:
+            out_obj.ViewObject.DisplayMode = "Shaded"
+            out_obj.ViewObject.LineColor = (0.0, 0.0, 0.0)
+        except Exception:
+            pass
+
+    print("source section x:", x_mid)
+    print("source chord:", chord)
+    print("target span:", TARGET_SPAN_MM,
+          "root chord:", ROOT_CHORD_MM, "tip chord:", TIP_CHORD_MM)
+    print("final bbox:", out_obj.Shape.BoundBox)
+    print("solids:", len(out_obj.Shape.Solids), "valid:", out_obj.Shape.isValid())
+
+    Part.export([out_obj], OUT_STEP)
+    out_doc.saveAs(OUT_FCSTD)
+    App.Console.PrintMessage(f"\nSaved:\n  {OUT_STEP}\n  {OUT_FCSTD}\n")
+
+
+main()

@@ -29,11 +29,16 @@ _SYSTEM = (
     "You are the analysis agent of MAKA. You emit a tool-call sequence and nothing else: "
     "no machining conclusions, no prose outside the JSON. Each call is "
     "[tool_identifier, arguments]. Bind an argument to an earlier output with "
-    '{"$from": <step>, "key": "<output name>"}.'
+    '{"$from": <step>, "key": "<output name>"}. '
+    "Selection keys such as 2+17 are opaque pair keys, not arithmetic expressions or "
+    "part indices: pass them as pair_keys and never convert them into parts."
 )
 
 _USER = """Normalised instruction:
 {instruction}
+
+Resolved selection (use these exact values; pair keys like 2+17 are opaque keys):
+{selection}
 
 Tool library T (identifier -- category -- description):
 {catalogue}
@@ -141,10 +146,17 @@ class AnalysisAgent:
             task["repair_of"] = [list(call) if isinstance(call, (list, tuple)) else call
                                  for call in prior_calls]
         executed = _history(state)
+        selection: dict[str, Any] = {}
+        for _, args in plan.calls:
+            for key in ("pair_keys", "parts", "target_part", "query"):
+                if key in args and key not in selection:
+                    selection[key] = args[key]
         response = self.llm.complete(as_messages([
             msg("system", _SYSTEM),
             msg("user", _USER.format(
                 instruction=instruction,
+                selection=json.dumps(selection, ensure_ascii=False)
+                if selection else "(none)",
                 catalogue=self.registry.catalogue().to_string(index=False),
                 history=json.dumps(executed) if executed else "(none)",
                 rejected=json.dumps(task["repair_of"]) if prior_calls else "(none)",

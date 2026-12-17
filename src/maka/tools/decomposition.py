@@ -246,17 +246,17 @@ def register(reg: ToolRegistry) -> None:
     common = {"pair_keys": None, "pair_start": None, "pair_end": None,
               "parts": None, "part_start": None, "part_end": None, "p_pathing_in": None}
     reg.tool(rb_compute_pathing_dev, "rb_compute_pathing_dev", "pathing_projection",
-             "Project RMVM path-tracking error onto inspection keys; return p_k = v_k/2.",
+             "将 RMVM 路径跟踪误差投影到检测键上，返回 p_k = v_k/2。",
              optional_args=dict(common))
     reg.tool(rb_compute_wear_drift, "rb_compute_wear_drift", "drift_variability_proxies",
-             "Least-squares drift slope b_k and drift magnitude w_k^d.",
+             "用最小二乘拟合漂移斜率 b_k，并给出漂移幅值 w_k^d。",
              optional_args=dict(common))
     reg.tool(rb_compute_process_variability, "rb_compute_process_variability",
-             "drift_variability_proxies", "Residual dispersion w_k^eps (requires N >= 3).",
+             "drift_variability_proxies", "计算残差离散度 w_k^eps（要求 N >= 3）。",
              optional_args=dict(common))
     reg.tool(rb_compute_residual_systematic, "rb_compute_residual_systematic",
-             "drift_variability_proxies", "Baseline systematic term c_k and residual at target n*.",
+             "drift_variability_proxies", "计算基线系统项 c_k 以及目标位置 n* 处的残差。",
              optional_args={**common, "target_part": None})
     reg.tool(rb_compute_attribution_fractions, "rb_compute_attribution_fractions",
-             "attribution_metrics", "Stable attribution fractions phi^p, phi^c, phi^d, psi^w.",
+             "attribution_metrics", "计算稳定归因分数 phi^p、phi^c、phi^d 与 psi^w。",
              optional_args={**common, "target_part": None})

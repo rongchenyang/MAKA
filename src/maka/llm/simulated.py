@@ -82,7 +82,19 @@ class SimulatedLLM:
         return default if value is None else float(value)
 
     def complete(self, messages: Sequence[ChatMessage]) -> LLMResponse:
-        task = read_task(messages[-1].content)
+        try:
+            task = read_task(messages[-1].content)
+        except ValueError:
+            # Dify appends the memory query template as a trailing user message;
+            # scan all messages from the end for the <task_json> block instead
+            for m in reversed(messages):
+                try:
+                    task = read_task(m.content)
+                    break
+                except ValueError:
+                    continue
+            else:
+                raise ValueError("prompt carries no <task_json> specification")
         kind = task.get("kind", "answer")
         handler = getattr(self, f"_task_{kind}", None)
         if handler is None:

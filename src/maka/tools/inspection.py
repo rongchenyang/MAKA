@@ -137,7 +137,7 @@ def register(reg: ToolRegistry) -> None:
         compute_inspection_pairs,
         name="compute_inspection_pairs",
         category="data_loading",
-        description="Load scan measurements and build paired pressure/suction statistics.",
+        description="装载扫描测量数据，构建压力面/吸力面的配对统计量。",
         optional_args={"pair_keys": None, "pair_start": None, "pair_end": None,
                        "parts": None, "part_start": None, "part_end": None},
     )
@@ -145,7 +145,7 @@ def register(reg: ToolRegistry) -> None:
         fetch_inspection_slices,
         name="fetch_inspection_slices",
         category="data_loading",
-        description="Return selected inspection subsets and cache normalized representations.",
+        description="返回指定的检测数据子集，并缓存归一化后的表示。",
         optional_args={"pair_keys": None, "pair_start": None, "pair_end": None,
                        "parts": None, "part_start": None, "part_end": None, "normalize": False},
     )

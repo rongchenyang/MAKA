@@ -127,11 +127,15 @@ _ANALYSIS_KEYWORDS = (
     "deviation", "inspection", "compensation", "wear", "drift", "variance", "variability",
     "offset", "tool path", "toolpath", "pair", "spanwise", "level", "deflection", "pathing",
     "residual", "statistics", "average", "std", "radius", "length",
+    "偏差", "检测", "补偿", "磨损", "漂移", "方差", "变异", "偏移", "刀轨", "配对",
+    "统计", "平均", "标准差", "半径", "长度", "计算",
 )
 _KG_KEYWORDS = (
     "why", "cause", "mechanism", "constraint", "best practice", "recommend", "literature",
     "tool life", "coolant", "temperature", "roughness", "surface finish", "rake",
     "documentation", "explain", "knowledge", "rule", "limit",
+    "为什么", "原因", "机制", "约束", "最佳实践", "推荐", "文献", "刀具寿命", "冷却",
+    "温度", "粗糙度", "表面质量", "前角", "资料", "解释", "知识", "规则", "限制", "依据",
 )
 
 

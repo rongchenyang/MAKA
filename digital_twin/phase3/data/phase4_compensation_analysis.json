@@ -1,0 +1,52 @@
+{
+  "baseline_rows": 425380,
+  "compensated_rows": 390727,
+  "baseline_program_lines": [
+    -1,
+    846
+  ],
+  "compensated_program_lines": [
+    -1,
+    850
+  ],
+  "baseline_max_cmd_fb_abs_in_deg": {
+    "X": 0.18831299999999995,
+    "Y": 0.09937400000000007,
+    "Z": 0.12014199999999997,
+    "A": 1.3776510000000144
+  },
+  "compensated_max_cmd_fb_abs_in_deg": {
+    "X": 0.18831299999999995,
+    "Y": 0.07794600000000002,
+    "Z": 0.07340199999999997,
+    "A": 1.3776510000000144
+  },
+  "aligned_program_lines": 772,
+  "aligned_cmd_delta": {
+    "X_maxabs": 4.000000000115023e-06,
+    "Y_maxabs": 0.0005910000000000082,
+    "Z_maxabs": 0.0002750000000000252,
+    "A_maxabs_deg": 1.499999999055035e-05
+  },
+  "op9_cmd_delta": {
+    "Y_min_max": [
+      -0.0005910000000000082,
+      0.0
+    ],
+    "Z_min_max": [
+      -0.0002750000000000252,
+      0.0
+    ]
+  },
+  "aligned_lines_with_Y_delta_gt_1e-6": 282,
+  "aligned_lines_with_Z_delta_gt_1e-6": 282,
+  "mapping_segments_checked": 30,
+  "mapping_segment_max_abs_measured_Y_cmd": 0.0005696818181818268,
+  "mapping_segment_max_abs_measured_Z_cmd": 0.0002655252525251805,
+  "mapping_segment_max_abs_measured_Y_fb": 0.0005712609427609091,
+  "mapping_segment_max_abs_measured_Z_fb": 0.0002663148148148532,
+  "mapping_segment_mean_abs_Y_cmd_error_vs_expected": 8.005828391766447e-06,
+  "mapping_segment_mean_abs_Z_cmd_error_vs_expected": 3.746477597542233e-06,
+  "mapping_segment_mean_abs_Y_tracking_error_change": 7.806397306344291e-07,
+  "mapping_segment_mean_abs_Z_tracking_error_change": 2.6313131314317186e-07
+}

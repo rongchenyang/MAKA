@@ -135,8 +135,8 @@ def register(reg: ToolRegistry) -> None:
         )
 
     reg.tool(kg_initial, "kg_initial", "knowledge_retrieval",
-             "Initialise the machining knowledge graph G_t and report its size.",
+             "初始化加工知识图谱 G_t，并报告图谱规模。",
              optional_args={"path": None})
     reg.tool(kg_retrieve, "kg_retrieve", "knowledge_retrieval",
-             "Retrieve the Section 3.3 retrieval context c_t for a query.",
+             "按论文 §3.3 的检索算法，为查询检索上下文 c_t。",
              required_args=("query",), optional_args={"path": None})

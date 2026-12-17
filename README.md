@@ -85,7 +85,7 @@ MAKA_LLM_BACKEND=openai_compat python scripts/run_benchmarks.py --quick
 #     temperature: 0.0
 ```
 
-模型名走 `--model` / `llm.model`，默认 `gpt-oss-120b`（论文 §4.3 的抽取器）。同一份代码、同一套指标，两条轨只差在 `make_llm()` 的分支上。
+模型名走 `--model` / `llm.model`，默认 `gpt-oss-120b`（论文 §4.3 的抽取器）。需要密钥的服务用 `MAKA_LLM_API_KEY`（或 `llm.api_key`），地址用 `MAKA_LLM_BASE_URL`。同一份代码、同一套指标，两条轨只差在 `make_llm()` 的分支上。
 
 ## 5. 复现结果
 
@@ -174,6 +174,8 @@ Dify 侧（1.21.0，源码在 [`dify`](dify)，前端即 `dify/web`）：`cd dif
 | 工作流 HTTP 节点（完整审计链） | `POST /ask` | Workflow → HTTP Request |
 
 模型 ID 即预设：`maka`、`maka-nocritic`、`maka-nokg`、`maka-single`，可加 `@GPT-OSS-20b`、`@Qwen3-VL-8b` 等剖面后缀。逐步配置、curl 自检与常见问题（Linux 容器网络、鉴权、流式语义）见 [`dify/MAKA_BRIDGE.md`](dify/MAKA_BRIDGE.md)。桥接复用基准测试的同一个 `Runtime`，不改变任何复现数字。
+
+本机起真实 LLM 时，把密钥写进仓库根的 `.env.bridge`（已被 `.gitignore` 覆盖，绝不提交），`serve_maka.py` 启动时自动加载；双击 [`scripts/start_bridge.vbs`](scripts/start_bridge.vbs) 即可无窗口启动并写入 `logs/bridge.log`。
 
 ## 10. 目录
 

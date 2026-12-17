@@ -173,9 +173,9 @@ def register(reg: ToolRegistry) -> None:
         "max_radius_offset_in": 0.0050, "max_length_offset_in": 0.0100,
     }
     reg.tool(rb_compute_radius_offset, "rb_compute_radius_offset", "compensation_geometry",
-             "Radial component t_{r,k} of the fixed-tilt compensation.", optional_args=dict(common))
+             "计算固定倾角补偿的径向分量 t_{r,k}。", optional_args=dict(common))
     reg.tool(rb_compute_tool_length, "rb_compute_tool_length", "compensation_geometry",
-             "Axial component t_{l,k} of the fixed-tilt compensation.", optional_args=dict(common))
+             "计算固定倾角补偿的轴向分量 t_{l,k}。", optional_args=dict(common))
     reg.tool(rb_compute_pair_tool_comp, "rb_compute_pair_tool_comp", "compensation_geometry",
-             "Full compensation vector t_k = [t_{r,k}, t_{l,k}]^T per pair key.",
+             "计算每个配对键的完整补偿向量 t_k = [t_{r,k}, t_{l,k}]^T。",
              optional_args=dict(common))

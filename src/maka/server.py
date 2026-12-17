@@ -15,6 +15,8 @@ Endpoints
     POST /tools/execute          run one Table-2 tool: ``{"tool": ..., "args": {...}}``
     GET  /tools                  the tool catalogue of the loaded registry
     POST /retrieval              Dify External Knowledge API against ``c_t = R_K(q, G_t)``
+    POST /v1/embeddings          OpenAI-compatible embeddings (the paper's 256-d lexical f(.))
+    POST /mcp                    MCP streamable HTTP: the same 17 tools as MCP tools
     GET  /openapi.json           OpenAPI 3.0.3 document for Dify custom-tool import
     GET  /docs                   one-page human-readable cheat sheet
 
@@ -30,9 +32,11 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sys
 import threading
 import time
+import re
 import traceback
 from dataclasses import dataclass
 from http import HTTPStatus
@@ -44,12 +48,18 @@ import numpy as np
 import pandas as pd
 
 from .constants import ALL_TOOLS
+from .kg.embeddings import get_embedder
+from .llm.base import msg
+from .mcp import (INTERNAL_ERROR, MCPError, MCPSessions, dispatch, jsonrpc_error,
+                  sse_event)
+from .planning import resolve_args
 from .runtime import Runtime, build_orchestrator
 from .state import State
 from .tools.registry import default_registry
 
 MAX_BODY_BYTES = 8 * 1024 * 1024
-DEFAULT_PUBLIC_BASE_URL = "http://host.docker.internal:8000"
+DEFAULT_PUBLIC_BASE_URL = "http://host.docker.internal:8800"
+_PAIR_RE = re.compile(r"\d{1,2}\+\d{1,3}")
 
 
 # --- errors -------------------------------------------------------------------------
@@ -127,7 +137,12 @@ def approx_tokens(text: str) -> int:
 
 
 def query_from_messages(messages: Any) -> str:
-    """Take the newest user turn out of an OpenAI ``messages`` array."""
+    """Take the newest user turn out of an OpenAI ``messages`` array.
+
+    For multi-turn conversations, if the latest message lacks a pair key but an
+    earlier turn has one, the most recent prior pair key is prepended so MAKA's
+    planning regex can resolve intent and pair selection across turns.
+    """
     if isinstance(messages, str):
         text = messages.strip()
         if text:
@@ -135,13 +150,30 @@ def query_from_messages(messages: Any) -> str:
         raise BridgeError("`messages` is empty")
     if not isinstance(messages, list):
         raise BridgeError("`messages` must be a list of {role, content} objects")
-    for item in reversed(messages):
+
+    user_texts: list[str] = []
+    for item in messages:
         if not isinstance(item, dict) or item.get("role") != "user":
             continue
         text = _content_text(item.get("content"))
         if text.strip():
-            return text.strip()
-    raise BridgeError("no non-empty user message found in `messages`")
+            user_texts.append(text.strip())
+
+    if not user_texts:
+        raise BridgeError("no non-empty user message found in `messages`")
+
+    latest = user_texts[-1]
+    # single-turn or latest message already carries a pair key → use as-is
+    if len(user_texts) == 1 or _PAIR_RE.search(latest):
+        return latest
+
+    # multi-turn follow-up: find the most recent prior message that has a pair key
+    # and append it as context so pair_keys regex and intent_for() work correctly
+    for prior in reversed(user_texts[:-1]):
+        if _PAIR_RE.search(prior):
+            return f"{latest}（对话上下文，前一问为：{prior}）"
+
+    return latest
 
 
 def _content_text(content: Any) -> str:
@@ -175,6 +207,9 @@ class ModelPreset:
 PRESETS: dict[str, ModelPreset] = {
     "maka": ModelPreset(
         "maka", "完整 MAKA 回路：CA 路由 → AA/KGA → CRA 评审（含知识图谱）"),
+    "maka-agent": ModelPreset(
+        "maka-agent", "裸 LLM 直连预设：画布单节点直连（CA/AA/KGA/CRA 节点各自驱动），"
+        "不跑八步回路。提示词里带 <task_json> 规格，回复为 JSON"),
     "maka-nocritic": ModelPreset(
         "maka-nocritic", "消融臂：关闭评审代理 CRA（论文 §4.4.2 的 without-critic 对照）",
         enable_critic=False),
@@ -210,7 +245,16 @@ class MakaService:
         self.api_key = api_key
         self.include_trace = include_trace
         self._runtimes: dict[tuple[str, str, bool], tuple[Runtime, threading.Lock]] = {}
+        self._tool_runtimes: dict[tuple[str, str, bool], tuple[Runtime, threading.Lock]] = {}
         self._mu = threading.Lock()
+
+    def effective_backend(self) -> str:
+        """The LLM backend the lazy runtimes will actually use (argument > env > config)."""
+        if self.backend:
+            return self.backend
+        from .config import get_config
+
+        return os.environ.get("MAKA_LLM_BACKEND") or get_config()["llm"]["backend"]
 
     # --- wiring ------------------------------------------------------------------
     def resolve(self, model_name: str | None) -> tuple[ModelPreset, str | None]:
@@ -232,8 +276,23 @@ class MakaService:
                 force_kg: bool | None = None) -> tuple[Runtime, threading.Lock]:
         use_kg = (preset.with_kg and self.with_kg) if force_kg is None else bool(force_kg)
         key = (preset.id, profile or "", use_kg)
+        return self._cached_runtime(key, preset, profile, use_kg, self._runtimes)
+
+    def tools_runtime(self, preset: ModelPreset, profile: str | None, *,
+                      force_kg: bool | None = None) -> tuple[Runtime, threading.Lock]:
+        """A runtime pool separate from the chat pool, so a long LLM loop in one chat
+        can never block a tool call from another request (tools are deterministic and
+        never touch the LLM)."""
+        use_kg = (preset.with_kg and self.with_kg) if force_kg is None else bool(force_kg)
+        key = (preset.id, profile or "", use_kg)
+        return self._cached_runtime(key, preset, profile, use_kg, self._tool_runtimes)
+
+    def _cached_runtime(self, key: tuple[str, str, bool], preset: ModelPreset,
+                        profile: str | None, use_kg: bool,
+                        cache: dict[tuple[str, str, bool], tuple[Runtime, threading.Lock]]
+                        ) -> tuple[Runtime, threading.Lock]:
         with self._mu:
-            entry = self._runtimes.get(key)
+            entry = cache.get(key)
             if entry is None:
                 turns = preset.max_turns if preset.max_turns is not None else self.max_turns
                 rt = build_orchestrator(
@@ -247,7 +306,7 @@ class MakaService:
                     max_turns=turns,
                 )
                 entry = (rt, threading.Lock())
-                self._runtimes[key] = entry
+                cache[key] = entry
             return entry
 
     def run_query(self, query: str, preset: ModelPreset, profile: str | None):
@@ -283,6 +342,8 @@ class MakaService:
     def completion(self, body: dict[str, Any]) -> dict[str, Any]:
         query = query_from_messages(body.get("messages"))
         preset, profile = self.resolve(body.get("model"))
+        if preset.id == "maka-agent":
+            return self._agent_completion(body, preset, profile)
         result = self.run_query(query, preset, profile)
         content = self.render(result)
         prompt_text = "".join(_content_text(m.get("content")) for m in body["messages"]
@@ -307,6 +368,49 @@ class MakaService:
             "maka": jsonable(result.as_dict()),
         }
         return payload
+
+    def _agent_completion(self, body: dict[str, Any], preset: ModelPreset,
+                          profile: str | None) -> dict[str, Any]:
+        """``maka-agent``: drive the LLM directly, bypassing the eight-step loop.
+
+        The canvas places one agent per node (CA / AA / KGA / CRA), so each node needs a
+        plain completion of its own prompt.  The prompt's ``<task_json>`` block is the
+        specification the simulated backend dispatches on; the reply is the payload as
+        JSON so the canvas can parse ``agent_id`` / ``calls`` / ``decision`` fields.
+        """
+        messages = [msg(str(m.get("role", "user")), _content_text(m.get("content")))
+                    for m in body.get("messages", []) if isinstance(m, dict)]
+        rt, lock = self.runtime(preset, profile)
+        with lock:
+            try:
+                response = rt.llm.complete(messages)
+                payload = response.payload
+                content = (json.dumps(payload, ensure_ascii=False, indent=2)
+                           if payload else response.text)
+            except Exception as exc:  # a prompt without <task_json> must not 500 the node
+                content = json.dumps({"error": f"{type(exc).__name__}: {exc}"},
+                                     ensure_ascii=False)
+        prompt_text = "".join(_content_text(m.get("content")) for m in body["messages"]
+                              if isinstance(m, dict))
+        usage = {
+            "prompt_tokens": approx_tokens(prompt_text),
+            "completion_tokens": approx_tokens(content),
+        }
+        usage["total_tokens"] = usage["prompt_tokens"] + usage["completion_tokens"]
+        return {
+            "id": f"chatcmpl-maka-agent-{int(time.time() * 1000)}",
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": preset.id + (f"@{profile}" if profile else ""),
+            "choices": [{
+                "index": 0,
+                "message": {"role": "assistant", "content": content},
+                "finish_reason": "stop",
+            }],
+            "usage": usage,
+            "system_fingerprint": "maka-agent",
+            "maka": {"agent_llm": True},
+        }
 
     # --- structured endpoints ------------------------------------------------------
     def ask(self, body: dict[str, Any]) -> dict[str, Any]:
@@ -346,7 +450,7 @@ class MakaService:
         if not isinstance(args, dict):
             raise BridgeError("`args` must be an object")
         preset, profile = self.resolve(body.get("model"))
-        rt, lock = self.runtime(preset, profile)
+        rt, lock = self.tools_runtime(preset, profile)
         registry = rt.orchestrator.registry
         if name not in registry:
             raise NotFound(f"tool '{name}' is not in the loaded library T")
@@ -362,6 +466,101 @@ class MakaService:
             "table": None if result.table is None else dataframe_preview(result.table),
         }
 
+    def execute_plan(self, plan: Any) -> dict[str, Any]:
+        """Execute an AA-produced plan: ordered calls with optional ``$from`` bindings.
+
+        The plan is deliberately not tied to the canvas: the AA may pick any subset of
+        the 17 tools in any dependency order.  The executor is deterministic and keeps
+        one state for the whole plan so bindings resolve against earlier step outputs.
+        """
+        if isinstance(plan, str):
+            try:
+                plan = json.loads(plan)
+            except json.JSONDecodeError as exc:
+                raise BridgeError(f"plan is not valid JSON: {exc}") from exc
+        if not isinstance(plan, dict):
+            raise BridgeError("plan must be a JSON object")
+        calls = plan.get("calls")
+        if not isinstance(calls, list):
+            raise BridgeError("plan.calls must be an array")
+        required = plan.get("required_outputs") or []
+        if not isinstance(required, list) or any(not isinstance(k, str) for k in required):
+            raise BridgeError("plan.required_outputs must be an array of strings")
+
+        preset, profile = self.resolve(plan.get("model"))
+        rt, lock = self.tools_runtime(preset, profile)
+        registry = rt.orchestrator.registry
+        state = State()
+        results: dict[int, dict[str, Any]] = {}
+        outputs: dict[str, Any] = {}
+        steps: list[dict[str, Any]] = []
+        all_ok = True
+
+        with lock:
+            for i, call in enumerate(calls, start=1):
+                tool = args = None
+                if isinstance(call, dict):
+                    tool = call.get("tool") or call.get("name")
+                    args = call.get("args") or call.get("arguments") or {}
+                elif isinstance(call, (list, tuple)) and call:
+                    tool = call[0]
+                    args = call[1] if len(call) > 1 and call[1] else {}
+                if not isinstance(tool, str) or not tool:
+                    steps.append({"step": i, "tool": tool, "ok": False,
+                                  "error": "malformed call: missing tool name"})
+                    all_ok = False
+                    continue
+                if not isinstance(args, dict):
+                    steps.append({"step": i, "tool": tool, "ok": False,
+                                  "error": "malformed call: args must be an object"})
+                    all_ok = False
+                    continue
+                resolved, bind_errors = resolve_args(args, results)
+                if bind_errors:
+                    steps.append({"step": i, "tool": tool, "args": jsonable(args),
+                                  "ok": False, "error": "; ".join(bind_errors)})
+                    all_ok = False
+                    continue
+                if tool not in registry:
+                    steps.append({"step": i, "tool": tool, "args": jsonable(resolved),
+                                  "ok": False,
+                                  "error": f"tool '{tool}' is not in the loaded library T"})
+                    all_ok = False
+                    continue
+                result = registry.execute(tool, resolved, rt.orchestrator.ctx, state, step=i)
+                steps.append({
+                    "step": i,
+                    "tool": tool,
+                    "args": jsonable(resolved),
+                    "ok": bool(result.ok),
+                    "error": result.error,
+                    "output_ref": result.output_ref,
+                    "values": jsonable(result.values),
+                    "table": None if result.table is None else dataframe_preview(result.table),
+                })
+                if not result.ok:
+                    all_ok = False
+                    continue
+                results[i] = result.values
+                outputs.update(result.values)
+
+        missing_required = [key for key in required if key not in outputs]
+        if missing_required:
+            all_ok = False
+        error = None
+        if missing_required:
+            error = "required outputs missing: " + ", ".join(missing_required)
+        return {
+            "ok": all_ok,
+            "plan": {"calls": calls, "required_outputs": required},
+            "steps": steps,
+            "outputs": jsonable(outputs),
+            "required_outputs": required,
+            "missing_required": missing_required,
+            "n_calls": len(calls),
+            "error": error,
+        }
+
     def retrieve(self, body: dict[str, Any]) -> dict[str, Any]:
         query = body.get("query")
         if not isinstance(query, str) or not query.strip():
@@ -374,7 +573,7 @@ class MakaService:
             raise BridgeError(f"invalid retrieval_setting: {exc}") from exc
 
         preset = ModelPreset("maka", "knowledge retrieval", enable_critic=False)
-        rt, lock = self.runtime(preset, self.profile, force_kg=True)
+        rt, lock = self.tools_runtime(preset, self.profile, force_kg=True)
         with lock:
             result = rt.orchestrator.registry.execute(
                 "kg_retrieve", {"query": query.strip()}, rt.orchestrator.ctx, State())
@@ -400,6 +599,37 @@ class MakaService:
                 },
             })
         return {"records": records[:top_k], "query": query.strip()}
+
+    def embed(self, body: dict[str, Any]) -> dict[str, Any]:
+        """OpenAI-compatible embeddings using the Section 3.3 lexical ``f(.)``.
+
+        This is the same deterministic 256-d embedder the reproduction uses for the KG,
+        so a Dify dataset indexed with it retrieves chunks in the paper's vector space.
+        """
+        import base64
+        import struct
+
+        inp = body.get("input")
+        if isinstance(inp, str):
+            texts = [inp]
+        elif isinstance(inp, list) and all(isinstance(t, str) for t in inp):
+            texts = inp
+        else:
+            raise BridgeError("`input` must be a string or an array of strings")
+        emb = get_embedder({"backend": "lexical", "embedding_dim": 256})
+        data = []
+        for i, text in enumerate(texts):
+            vec = emb.encode(text)
+            if body.get("encoding_format") == "base64":
+                vec = base64.b64encode(struct.pack(f"<{len(vec)}f", *vec)).decode("ascii")
+            data.append({"object": "embedding", "index": i, "embedding": vec})
+        tokens = sum(approx_tokens(t) for t in texts)
+        return {
+            "object": "list",
+            "data": data,
+            "model": str(body.get("model") or "maka-embed"),
+            "usage": {"prompt_tokens": tokens, "total_tokens": tokens},
+        }
 
 
 # --- OpenAPI document ---------------------------------------------------------------
@@ -531,6 +761,7 @@ class MakaRequestHandler(BaseHTTPRequestHandler):
     server_version = "MakaBridge/1.0"
     service: MakaService  # bound in make_server
     public_base_url: str = DEFAULT_PUBLIC_BASE_URL
+    mcp_sessions: MCPSessions  # bound in make_server
 
     # --- helpers -----------------------------------------------------------------
     def log_message(self, fmt: str, *args: Any) -> None:
@@ -589,16 +820,43 @@ class MakaRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def do_DELETE(self) -> None:  # noqa: N802
+        path = urlparse(self.path).path.rstrip("/") or "/"
+        try:
+            if not self._authorized(path):
+                raise BridgeError("missing or invalid bearer token", HTTPStatus.UNAUTHORIZED)
+            if path != "/mcp":
+                raise NotFound(f"no route for DELETE {path}")
+            session_id = self.headers.get("Mcp-Session-Id")
+            if session_id:
+                self.mcp_sessions.discard(session_id)
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.send_header("Content-Length", "0")
+            self._cors()
+            self.end_headers()
+        except BridgeError as exc:
+            try:
+                self._error(exc.status, str(exc))
+            except OSError:
+                pass
+        except OSError:
+            pass
+
     def do_GET(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/") or "/"
         try:
+            if path == "/mcp":
+                # No server-initiated MCP notifications: answer GET with the
+                # spec-compliant 405 instead of holding an infinite SSE stream.
+                self._mcp_get()
+                return
             if not self._authorized(path):
                 raise BridgeError("missing or invalid bearer token", HTTPStatus.UNAUTHORIZED)
             if path == "/health":
                 self._send_json(HTTPStatus.OK, {
                     "status": "ok",
                     "service": "maka-dify-bridge",
-                    "backend": self.service.backend or "config",
+                    "backend": self.service.effective_backend(),
                     "profile": self.service.profile,
                     "with_kg": self.service.with_kg,
                     "presets": list(PRESETS),
@@ -621,10 +879,18 @@ class MakaRequestHandler(BaseHTTPRequestHandler):
             else:
                 raise NotFound(f"no route for GET {path}")
         except BridgeError as exc:
-            self._error(exc.status, str(exc))
+            try:
+                self._error(exc.status, str(exc))
+            except OSError:
+                pass
+        except OSError:
+            pass   # client disconnected before response could be sent
         except Exception as exc:  # pragma: no cover - defensive
             traceback.print_exc()
-            self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"{type(exc).__name__}: {exc}")
+            try:
+                self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"{type(exc).__name__}: {exc}")
+            except OSError:
+                pass
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path.rstrip("/") or "/"
@@ -643,13 +909,70 @@ class MakaRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, self.service.execute_tool(body))
             elif path == "/retrieval":
                 self._send_json(HTTPStatus.OK, self.service.retrieve(body))
+            elif path == "/v1/embeddings":
+                self._send_json(HTTPStatus.OK, self.service.embed(body))
+            elif path == "/mcp":
+                self._mcp_post(body)
             else:
                 raise NotFound(f"no route for POST {path}")
         except BridgeError as exc:
-            self._error(exc.status, str(exc))
+            try:
+                self._error(exc.status, str(exc))
+            except OSError:
+                pass
+        except OSError:
+            pass   # client disconnected before response could be sent
         except Exception as exc:  # pragma: no cover - defensive
             traceback.print_exc()
-            self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"{type(exc).__name__}: {exc}")
+            try:
+                self._error(HTTPStatus.INTERNAL_SERVER_ERROR, f"{type(exc).__name__}: {exc}")
+            except OSError:
+                pass
+
+    # --- MCP (streamable HTTP) ------------------------------------------------------
+    def _mcp_post(self, body: dict[str, Any]) -> None:
+        accepts_sse = "text/event-stream" in (self.headers.get("Accept") or "")
+        id_ = body.get("id") if isinstance(body, dict) else None
+        try:
+            response, new_session = dispatch(self.service, body, self.mcp_sessions)
+        except MCPError as exc:
+            response = jsonrpc_error(id_, exc.code, exc.message, exc.data)
+            new_session = None
+        except Exception as exc:  # keep the MCP channel JSON-RPC-clean
+            traceback.print_exc()
+            response = jsonrpc_error(id_, INTERNAL_ERROR, f"{type(exc).__name__}: {exc}")
+            new_session = None
+        if response is None:  # notification: 202, no body
+            self.send_response(HTTPStatus.ACCEPTED)
+            self.send_header("Content-Length", "0")
+            self._cors()
+            self.end_headers()
+            return
+        data = json.dumps(response, ensure_ascii=False).encode("utf-8")
+        self.send_response(HTTPStatus.OK)
+        if accepts_sse:
+            self.send_header("Content-Type", "text/event-stream")
+            data = sse_event(response)
+        else:
+            self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        if new_session:
+            self.send_header("Mcp-Session-Id", new_session)
+        self._cors()
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _mcp_get(self) -> None:
+        """The optional server-initiated MCP SSE stream is not offered.
+
+        Streamable HTTP permits a 405 here.  Holding an infinite chunked stream
+        made Dify's client retry and logged a 500 after every tool call.
+        """
+        self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
+        self.send_header("Allow", "POST, DELETE")
+        self.send_header("Content-Length", "0")
+        self._cors()
+        self.end_headers()
 
     # --- streaming ---------------------------------------------------------------
     def _stream_chat(self, body: dict[str, Any]) -> None:
@@ -708,7 +1031,8 @@ class MakaHTTPServer(ThreadingHTTPServer):
 def make_server(host: str, port: int, service: MakaService, *,
                 public_base_url: str = DEFAULT_PUBLIC_BASE_URL) -> MakaHTTPServer:
     handler = type("BoundMakaHandler", (MakaRequestHandler,),
-                   {"service": service, "public_base_url": public_base_url})
+                   {"service": service, "public_base_url": public_base_url,
+                    "mcp_sessions": MCPSessions()})
     return MakaHTTPServer((host, port), handler)
 
 
@@ -733,12 +1057,14 @@ border-radius:4px}pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-
 overflow:auto}td,th{padding:6px 10px;border-bottom:1px solid #e5e7eb;text-align:left}</style>
 <h1>MAKA × Dify bridge</h1>
 <p>把本进程当作 Dify 的「OpenAI-API 兼容」模型供应商即可。模型 ID：
-<code>maka</code>（完整回路）、<code>maka-nocritic</code>、<code>maka-nokg</code>、
+<code>maka</code>（完整回路）、<code>maka-agent</code>（裸模拟智能体 LLM，画布单节点用）、
+<code>maka-nocritic</code>、<code>maka-nokg</code>、
 <code>maka-single</code>，后缀 <code>@GPT-OSS-20b</code> 可切模型剖面。</p>
 <table><tr><th>端点</th><th>用途</th></tr>
 <tr><td><code>POST /v1/chat/completions</code></td><td>Dify 模型供应商（流式/非流式）</td></tr>
 <tr><td><code>POST /ask</code></td><td>工作流 HTTP 节点：完整审计链 JSON</td></tr>
 <tr><td><code>POST /tools/execute</code></td><td>Dify 自定义工具：论文表 2 的 17 个工具</td></tr>
+<tr><td><code>POST /mcp</code></td><td>Dify MCP 插件：同 17 个工具（MCP streamable HTTP，SSE 响应）</td></tr>
 <tr><td><code>POST /retrieval</code></td><td>Dify 外部知识库：§3.3 检索 c_t</td></tr>
 <tr><td><code>GET /openapi.json</code></td><td>导入 Dify 自定义工具的 OpenAPI 文档</td></tr>
 </table>

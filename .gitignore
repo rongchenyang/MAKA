@@ -29,3 +29,15 @@ dist/
 .DS_Store
 Thumbs.db
 dify/.git/
+
+# Local virtual-machine raw trajectories (too large for normal GitHub file limits)
+digital_twin/vmware_share/phase2_servo/v3_actual_path.csv
+digital_twin/vmware_share/phase2_servo/stage2_v0_10Hz_first_order_servo_lag.csv
+
+# Local logs and desktop screenshots
+logs/
+ScreenCamera_*.json
+ScreenCapture_*.png
+
+# Local test script containing a generated Dify app token
+dify/maka-canvas/test_app_api.py

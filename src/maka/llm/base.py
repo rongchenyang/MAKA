@@ -123,6 +123,7 @@ def make_llm(
     profile: str | None = None,
     model: str | None = None,
     base_url: str | None = None,
+    api_key: str | None = None,
     seed: int | None = None,
     temperature: float | None = None,
     timeout_s: int | None = None,
@@ -130,7 +131,8 @@ def make_llm(
     """Instantiate one of the two tracks.
 
     Precedence: argument, then ``MAKA_LLM_BACKEND`` / ``MAKA_LLM_BASE_URL`` /
-    ``MAKA_LLM_MODEL``, then ``configs/default.yaml`` -- so track A needs no config edit.
+    ``MAKA_LLM_MODEL`` / ``MAKA_LLM_API_KEY`` / ``MAKA_LLM_TIMEOUT_S``, then
+    ``configs/default.yaml`` -- so track A needs no config edit.
     """
     from ..config import get_config
     from .openai_compat import OpenAICompatLLM
@@ -140,11 +142,13 @@ def make_llm(
     env = os.environ
     backend = backend or env.get("MAKA_LLM_BACKEND") or cfg["backend"]
     if backend in ("openai_compat", "lm_studio", "openai"):
+        timeout = timeout_s or int(env.get("MAKA_LLM_TIMEOUT_S", "0")) or cfg["timeout_s"]
         return OpenAICompatLLM(
             base_url=base_url or env.get("MAKA_LLM_BASE_URL") or cfg["base_url"],
             model=model or env.get("MAKA_LLM_MODEL") or "gpt-oss-120b",
+            api_key=api_key or env.get("MAKA_LLM_API_KEY") or cfg.get("api_key"),
             temperature=cfg["temperature"] if temperature is None else temperature,
-            timeout_s=cfg["timeout_s"] if timeout_s is None else timeout_s,
+            timeout_s=timeout,
         )
     if backend in ("simulated", "offline", "deterministic"):
         return SimulatedLLM(profile=profile, model=model, seed=seed)

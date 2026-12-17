@@ -221,9 +221,11 @@ LEVEL_OF_INTENT = {
 
 _INTENT_HINTS: tuple[tuple[str, str], ...] = (
     ("risk_review", "risk"), ("risk_review", "safe"), ("risk_review", "hazard"),
-    ("risk_review", "within"),
+    ("risk_review", "within"), ("risk_review", "风险"), ("risk_review", "安全"),
     ("compensation", "compensat"), ("compensation", "offset"), ("compensation", "radius"),
+    ("compensation", "补偿"), ("compensation", "让刀"),
     ("evidence_check", "knowledge graph"), ("evidence_check", "how many triples"),
+    ("evidence_check", "多少三元组"), ("evidence_check", "图谱规模"),
     # retrieval-only wording, ahead of the mixed "explain with a number" intent below: an
     # explanation *and cite the source* question is a Section 4.4.3 item, not an L3 chain
     ("evidence", "literature"), ("evidence", "best practice"), ("evidence", "recommend"),
@@ -231,15 +233,25 @@ _INTENT_HINTS: tuple[tuple[str, str], ...] = (
     ("evidence", "temperature"), ("evidence", "mechanism"), ("evidence", "cite the source"),
     ("evidence", "reported evidence"), ("evidence", "constraint"), ("evidence", "documented"),
     ("evidence", "summarise"),
+    ("evidence", "文献"), ("evidence", "最佳实践"), ("evidence", "推荐"),
+    ("evidence", "刀具寿命"), ("evidence", "冷却"), ("evidence", "温度"),
+    ("evidence", "磨损机制"), ("evidence", "机制"), ("evidence", "引用来源"),
+    ("evidence", "约束"), ("evidence", "资料"), ("evidence", "总结"),
+    ("evidence", "依据"), ("evidence", "知识图谱"), ("evidence", "知识"),
     ("explain_with_kg", "explain"), ("explain_with_kg", "justify"), ("explain_with_kg", "why"),
+    ("explain_with_kg", "解释"), ("explain_with_kg", "为什么"),
     ("attribution", "attribut"), ("attribution", "share"), ("attribution", "dominat"),
-    ("attribution", "fraction"), ("residual", "residual"),
+    ("attribution", "fraction"), ("attribution", "归因"), ("attribution", "占比"),
+    ("residual", "residual"), ("residual", "残余"),
     ("variability", "variabilit"), ("variability", "dispersion"), ("variability", "repeatab"),
-    ("variability", "scatter"), ("drift", "drift"), ("drift", "trend"),
-    ("pathing", "pathing"), ("pathing", "toolpath"),
+    ("variability", "scatter"), ("variability", "变异"), ("variability", "离散"),
+    ("drift", "drift"), ("drift", "trend"), ("drift", "漂移"), ("drift", "趋势"),
+    ("pathing", "pathing"), ("pathing", "toolpath"), ("pathing", "走刀"),
     ("std_deviation", "std"), ("std_deviation", "standard deviation"),
     ("std_deviation", "spread"), ("std_deviation", "deviation of"),
+    ("std_deviation", "标准差"),
     ("mean_deviation", "average"), ("mean_deviation", "mean"),
+    ("mean_deviation", "平均"),
 )
 
 

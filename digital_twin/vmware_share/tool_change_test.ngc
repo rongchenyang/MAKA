@@ -1,0 +1,37 @@
+%
+(TOOL CHANGE VERIFICATION ONLY - NOT A BLADE CUTTING PROGRAM)
+(T1 = 1/2 in 4-flute ball end mill, rough/semi-finishing)
+(T2 = 1/4 in 6-flute undercutting end mill, finishing)
+G20
+G90
+G94
+G17
+G40 G49 G80
+G54
+
+(--- Tool 1 ---)
+T1 M6
+G43 H1
+S1000 M3
+G0 Z0.5000
+G0 X0.5000 Y0.0000 A0.0000
+G1 Z0.2000 F5.000
+G1 X1.0000 Y0.0000 F5.000
+G0 Z0.5000
+M5
+G49
+
+(--- Tool 2 ---)
+T2 M6
+G43 H2
+S1500 M3
+G0 Z0.5000
+G0 X1.0000 Y0.0000 A0.0000
+G1 Z0.2000 F5.000
+G1 X1.5000 Y0.0000 F5.000
+G0 Z0.5000
+M5
+G49
+
+M30
+%

@@ -123,12 +123,12 @@ def register(reg: ToolRegistry) -> None:
     common = {"pair_keys": None, "pair_start": None, "pair_end": None,
               "parts": None, "part_start": None, "part_end": None}
     for fn, name, desc in (
-        (rb_compute_values, "rb_compute_values", "Per-pair values with a chosen aggregate."),
-        (rb_compute_average, "rb_compute_average", "Mean per-surface deviation per pair and per part."),
-        (rb_compute_std_dev, "rb_compute_std_dev", "Dispersion per pair and per part."),
-        (rb_compute_level, "rb_compute_level", "Assign the spanwise level index of each pair."),
+        (rb_compute_values, "rb_compute_values", "按选定聚合方式计算每个配对键的数值。"),
+        (rb_compute_average, "rb_compute_average", "计算每个配对键、每个零件各表面的平均偏差。"),
+        (rb_compute_std_dev, "rb_compute_std_dev", "计算每个配对键、每个零件的偏差离散度（标准差）。"),
+        (rb_compute_level, "rb_compute_level", "为每个配对键分配展向层位索引。"),
         (rb_compute_position_in_level, "rb_compute_position_in_level",
-         "Assign the within-level position index of each pair."),
+         "为每个配对键分配层内位置索引。"),
     ):
         opts = dict(common)
         if name == "rb_compute_values":

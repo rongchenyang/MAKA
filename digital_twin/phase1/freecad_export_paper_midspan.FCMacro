@@ -1,0 +1,83 @@
+"""Export the paper-dimension blade mid-span profile for the G-code generator.
+
+Run in the FreeCAD document containing the valid paper blade:
+  exec(open(r"D:\\桌面\\MAKA\\digital_twin\\phase1\\freecad_export_paper_midspan.FCMacro", encoding="utf-8").read())
+
+Writes a CSV with Y,Z points of the section at 50% of the paper blade span.
+"""
+
+import csv
+from pathlib import Path
+
+import FreeCAD as App
+from FreeCAD import Vector
+
+
+OUT = Path(r"D:\桌面\MAKA\digital_twin\phase1\output\paper_blade_midspan_section.csv")
+FINAL_FCSTD = r"D:\桌面\MAKA\digital_twin\phase1\output\rotor37_paper3in_single_section_bspline.FCStd"
+TARGET_SPAN_MM = 76.2
+
+
+def find_blade():
+    # Allow running from a fresh FreeCAD session: open the valid final blade
+    # document if no document is active yet.
+    if App.ActiveDocument is None:
+        App.openDocument(FINAL_FCSTD)
+    # Prefer the generated paper-dimension blade over the imported Rotor37
+    # source (which is also a valid single solid).
+    for doc in App.listDocuments().values():
+        for obj in doc.Objects:
+            if (hasattr(obj, "Shape") and obj.Name.startswith("Rotor37PaperBSpline")
+                    and len(obj.Shape.Solids) == 1 and obj.Shape.isValid()):
+                return obj
+    doc = App.ActiveDocument
+    if doc is None:
+        raise RuntimeError(
+            "No active FreeCAD document and could not open the final blade FCStd: "
+            + FINAL_FCSTD
+        )
+    candidates = [
+        o for o in doc.Objects
+        if hasattr(o, "Shape") and len(o.Shape.Solids) == 1 and o.Shape.isValid()
+    ]
+    if not candidates:
+        raise RuntimeError("No valid single-solid blade in the active document")
+    # Prefer the largest shape by X extent; the platform is cuboid but smaller.
+    return max(candidates, key=lambda o: o.Shape.BoundBox.XLength)
+
+
+def main():
+    obj = find_blade()
+    shape = obj.Shape
+    x = 0.5 * TARGET_SPAN_MM
+    parts = shape.slice(Vector(1, 0, 0), x)
+    if not parts:
+        raise RuntimeError(f"No section at x={x}")
+    sec = max(parts, key=lambda s: s.BoundBox.YLength * s.BoundBox.ZLength)
+    wires = list(sec.Wires)
+    wire = wires[0] if wires else sec
+    pts = []
+    if hasattr(wire, "discretize"):
+        try:
+            pts = list(wire.discretize(Number=240))
+        except Exception:
+            pts = []
+    if not pts:
+        for edge in wire.Edges:
+            pts.extend(edge.discretize(Number=60))
+    if len(pts) < 4:
+        raise RuntimeError("Section has too few points")
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUT.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["y_mm", "z_mm"])
+        for p in pts:
+            writer.writerow([f"{p.y:.8f}", f"{p.z:.8f}"])
+    print("object:", obj.Name, obj.Label)
+    print("section x:", x)
+    print("wires:", len(wires), "edges:", len(sec.Edges), "points:", len(pts))
+    print("wrote:", OUT)
+
+
+main()

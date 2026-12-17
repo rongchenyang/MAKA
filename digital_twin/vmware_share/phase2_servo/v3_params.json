@@ -1,0 +1,23 @@
+{
+  "model_version": "v3",
+  "parameter_source": "synthetic_uncalibrated",
+  "dt": 0.001,
+  "work_offset": {
+    "X": 1.014391,
+    "Y": 0.516089,
+    "Z": 1.018293,
+    "A": 0.0
+  },
+  "axes": {
+    "X": {"f0": 20.0, "zeta": 0.8, "ki_factor": 0.02, "fc": 0.8, "fv": 0.15, "vs": 0.02, "backlash": 0.0005},
+    "Y": {"f0": 22.0, "zeta": 0.8, "ki_factor": 0.02, "fc": 0.6, "fv": 0.12, "vs": 0.02, "backlash": 0.0004},
+    "Z": {"f0": 30.0, "zeta": 0.8, "ki_factor": 0.02, "fc": 0.5, "fv": 0.10, "vs": 0.02, "backlash": 0.0003},
+    "A": {"f0": 15.0, "zeta": 0.8, "ki_factor": 0.02, "fc": 0.5, "fv": 0.10, "vs": 0.10, "backlash": 0.005}
+  },
+  "geometry": {
+    "X": {"scale": 0.00003, "kxy": 0.00002, "kxz": 0.000015, "quad": 0.0, "offset": 0.0},
+    "Y": {"scale": 0.000035, "kyx": -0.000018, "kyz": 0.000012, "quad": 0.0, "offset": 0.0},
+    "Z": {"scale": 0.00004, "kzx": 0.00001, "kzy": -0.000012, "quad": 0.0, "offset": 0.0},
+    "A": {"scale": 0.00002, "cyclic": 0.0001, "offset": 0.0}
+  }
+}

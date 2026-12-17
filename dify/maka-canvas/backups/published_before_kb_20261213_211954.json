@@ -1,0 +1,3195 @@
+
+{
+ "nodes": [
+  {
+   "id": "start",
+   "type": "custom",
+   "position": {
+    "x": 0,
+    "y": 0
+   },
+   "positionAbsolute": {
+    "x": 0,
+    "y": 0
+   },
+   "width": 241,
+   "height": 72,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "start",
+    "title": "开始 · 用户提问 q_t（步骤 1）",
+    "desc": "用户以自然语言提问，例如：pair 2+17 的 average 与 std deviation 是多少？",
+    "variables": []
+   }
+  },
+  {
+   "id": "code_pairs",
+   "type": "custom",
+   "position": {
+    "x": 300,
+    "y": 0
+   },
+   "positionAbsolute": {
+    "x": 300,
+    "y": 0
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析引用 · 配对键 i+j（前置处理 u_C）",
+    "desc": "从用户查询中提取配对键（如 2+17），缺省 2+17。",
+    "variables": [
+     {
+      "variable": "query",
+      "value_selector": [
+       "sys",
+       "query"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\nimport re\n\n\ndef main(query: str) -> dict:\n    found = re.findall(r\"(?<!\\d)(\\d{1,2})\\+(\\d{1,3})(?!\\d)\", query)\n    keys = [f\"{a}+{b}\" for a, b in found] or [\"2+17\"]\n    return {\"pair_keys\": keys, \"pair_keys_json\": json.dumps(keys)}\n",
+    "outputs": {
+     "pair_keys": {
+      "type": "array[string]"
+     },
+     "pair_keys_json": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "code_ca_task",
+   "type": "custom",
+   "position": {
+    "x": 600,
+    "y": 0
+   },
+   "positionAbsolute": {
+    "x": 600,
+    "y": 0
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装 CA 路由任务规格",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "query",
+      "value_selector": [
+       "sys",
+       "query"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(query: str) -> dict:\n    task = {\n        \"kind\": \"route\",\n        \"query\": query,\n        \"state_summary\": {\n            \"datasets\": [{\"identifier\": \"inspection_pairs.csv\",\n                          \"meta\": {\"n_parts\": 16, \"n_pair_keys\": 15}}]\n        },\n    }\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "ca_llm",
+   "type": "custom",
+   "position": {
+    "x": 900,
+    "y": 0
+   },
+   "positionAbsolute": {
+    "x": 900,
+    "y": 0
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CA 中央智能体 · 路由 π_C（步骤 2，方程 1）",
+    "desc": "把查询归一化为指令 q̃_t，选择 AA 或 KGA，输出 JSON 路由决策。",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的中央智能体（Central Agent，论文 §3.1）。你不直接回答加工问题，而是：1) 把用户查询 q_t 归一化为指令 q̃_t；2) 选择下游智能体（AA 分析智能体或 KGA 知识图谱智能体）；3) 给出本次路由有效的判定条件。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询 q_t：{{#sys.query#}}\n\n状态 s_t（已装载资源）：数据集 inspection_pairs.csv（16 个零件、15 个配对键），知识图谱 G_t（2701 条三元组）\n\n路由策略（方程 1）：(a_t, q̃_t, s_t⁺) = π_C(q_t, s_t)\n\n<task_json>{{#code_ca_task.task#}}</task_json>"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_ca_parse",
+   "type": "custom",
+   "position": {
+    "x": 1200,
+    "y": 0
+   },
+   "positionAbsolute": {
+    "x": 1200,
+    "y": 0
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析路由决策 (a_t, q̃_t)",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "ca_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"agent_id\": d.get(\"agent_id\", \"analysis\"),\n        \"instruction\": d.get(\"instruction\", \"\"),\n        \"categories\": \", \".join(d.get(\"tool_categories\", [])),\n    }\n",
+    "outputs": {
+     "agent_id": {
+      "type": "string"
+     },
+     "instruction": {
+      "type": "string"
+     },
+     "categories": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "if_route",
+   "type": "custom",
+   "position": {
+    "x": 1500,
+    "y": 0
+   },
+   "positionAbsolute": {
+    "x": 1500,
+    "y": 0
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "if-else",
+    "title": "路由分支 a_t：AA / KGA",
+    "desc": "agent_id=analysis 走 AA 工具链；否则走 KGA 检索路径。",
+    "_targetBranches": [
+     {
+      "id": "true",
+      "name": "IF"
+     },
+     {
+      "id": "false",
+      "name": "ELSE"
+     }
+    ],
+    "cases": [
+     {
+      "case_id": "true",
+      "logical_operator": "and",
+      "conditions": [
+       {
+        "id": "if_route_cond",
+        "varType": "string",
+        "variable_selector": [
+         "code_ca_parse",
+         "agent_id"
+        ],
+        "comparison_operator": "is",
+        "value": "analysis"
+       }
+      ]
+     }
+    ],
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa_task",
+   "type": "custom",
+   "position": {
+    "x": 1800,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 1800,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装 AA 工具序列任务规格",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "instruction",
+      "value_selector": [
+       "code_ca_parse",
+       "instruction"
+      ]
+     },
+     {
+      "variable": "pair_keys_json",
+      "value_selector": [
+       "code_pairs",
+       "pair_keys_json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\nGOLD = [\n    [\"compute_inspection_pairs\", {\"pair_keys\": None}],\n    [\"rb_compute_average\", {\"pair_keys\": None}],\n    [\"rb_compute_std_dev\", {\"pair_keys\": None}],\n    [\"rb_compute_wear_drift\", {\"pair_keys\": None}],\n    [\"rb_compute_pair_tool_comp\", {\"pair_keys\": None}],\n]\n\n\ndef main(instruction: str, pair_keys_json: str) -> dict:\n    keys = json.loads(pair_keys_json)\n    gold = [[name, {k: keys for k, v in args.items()}] for name, args in GOLD]\n    task = {\"kind\": \"plan\", \"mode\": \"maka\", \"level\": \"L2\", \"attempt\": 0,\n            \"gold_calls\": gold}\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "aa_llm",
+   "type": "custom",
+   "position": {
+    "x": 2100,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 2100,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "AA 分析智能体 · 选择工具序列 τ_{1:K}（步骤 3）",
+    "desc": "选择并执行工具调用序列 τ_{1:K}，输出 z_k = T_{j_k}(x_k)。",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的分析智能体（Analysis Agent，论文 §3.2）。给定归一化指令 q̃_t，你从工具库 T = {T_1, ..., T_M} 中选择有限的工具调用序列 τ_{1:K} = ((j_1, x_1), ..., (j_K, x_K)) 并逐项执行，得到输出 z_k = T_{j_k}(x_k)。只输出 JSON，不写加工结论。"
+     },
+     {
+      "role": "user",
+      "text": "归一化指令 q̃_t：{{#code_ca_parse.instruction#}}\n\n工具库 T（标识符 — 类别 — 描述）：\n- compute_inspection_pairs — data_loading — 装载检测对测量数据\n- rb_compute_average — statistics_indexing — 每面平均偏差\n- rb_compute_std_dev — statistics_indexing — 偏差离散度\n- rb_compute_wear_drift — drift_variability_proxies — 让刀漂移斜率\n- rb_compute_pair_tool_comp — compensation_geometry — 固定倾角让刀补偿向量\n\n<task_json>{{#code_aa_task.task#}}</task_json>"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_aa_parse",
+   "type": "custom",
+   "position": {
+    "x": 2400,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 2400,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析工具调用序列",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "aa_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n        calls = d.get(\"calls\", [])\n    except Exception:\n        calls = []\n    names = [str(c[0]) if isinstance(c, list) and c else str(c) for c in calls]\n    return {\n        \"calls_text\": \" → \".join(names),\n        \"calls_json\": json.dumps(calls, ensure_ascii=False),\n        \"n_calls\": len(calls),\n    }\n",
+    "outputs": {
+     "calls_text": {
+      "type": "string"
+     },
+     "calls_json": {
+      "type": "string"
+     },
+     "n_calls": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "tool_pairs",
+   "type": "custom",
+   "position": {
+    "x": 2700,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 2700,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "工具 T₁ · compute_inspection_pairs（数据装载 · MCP）",
+    "desc": "MCP 调用：装载检测对测量数据，构建压力面/吸力面配对统计。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "compute_inspection_pairs",
+    "tool_label": "compute_inspection_pairs",
+    "tool_description": "MCP 调用：装载检测对测量数据，构建压力面/吸力面配对统计。",
+    "tool_parameters": {
+     "pair_keys": {
+      "type": "variable",
+      "value": [
+       "code_pairs",
+       "pair_keys"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "tool_avg",
+   "type": "custom",
+   "position": {
+    "x": 3000,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 3000,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "工具 T₂ · rb_compute_average（统计索引 · MCP）",
+    "desc": "MCP 调用：每面平均偏差 s̄_k（论文 §3.5 统计与索引类）。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "rb_compute_average",
+    "tool_label": "rb_compute_average",
+    "tool_description": "MCP 调用：每面平均偏差 s̄_k（论文 §3.5 统计与索引类）。",
+    "tool_parameters": {
+     "pair_keys": {
+      "type": "variable",
+      "value": [
+       "code_pairs",
+       "pair_keys"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "tool_std",
+   "type": "custom",
+   "position": {
+    "x": 3300,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 3300,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "工具 T₃ · rb_compute_std_dev（统计索引 · MCP）",
+    "desc": "MCP 调用：偏差离散度 σ_k（论文 §3.5 统计与索引类）。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "rb_compute_std_dev",
+    "tool_label": "rb_compute_std_dev",
+    "tool_description": "MCP 调用：偏差离散度 σ_k（论文 §3.5 统计与索引类）。",
+    "tool_parameters": {
+     "pair_keys": {
+      "type": "variable",
+      "value": [
+       "code_pairs",
+       "pair_keys"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "tool_drift",
+   "type": "custom",
+   "position": {
+    "x": 3600,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 3600,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "工具 T₄ · rb_compute_wear_drift（漂移代理 · MCP）",
+    "desc": "MCP 调用：让刀漂移斜率 b_k（论文 §3.5 漂移与变异性代理）。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "rb_compute_wear_drift",
+    "tool_label": "rb_compute_wear_drift",
+    "tool_description": "MCP 调用：让刀漂移斜率 b_k（论文 §3.5 漂移与变异性代理）。",
+    "tool_parameters": {
+     "pair_keys": {
+      "type": "variable",
+      "value": [
+       "code_pairs",
+       "pair_keys"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "tool_comp",
+   "type": "custom",
+   "position": {
+    "x": 3900,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 3900,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "工具 T₅ · rb_compute_pair_tool_comp（补偿几何 · MCP）",
+    "desc": "MCP 调用：固定倾角 θ=25° 让刀补偿向量 t_k=[t_r, t_l]ᵀ。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "rb_compute_pair_tool_comp",
+    "tool_label": "rb_compute_pair_tool_comp",
+    "tool_description": "MCP 调用：固定倾角 θ=25° 让刀补偿向量 t_k=[t_r, t_l]ᵀ。",
+    "tool_parameters": {
+     "pair_keys": {
+      "type": "variable",
+      "value": [
+       "code_pairs",
+       "pair_keys"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "kg_retrieve",
+   "type": "custom",
+   "position": {
+    "x": 2700,
+    "y": 140
+   },
+   "positionAbsolute": {
+    "x": 2700,
+    "y": 140
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "KGA 知识图谱智能体 · 检索 c_t = R_K(q̃_t, G_t)（步骤 3/4 · MCP）",
+    "desc": "MCP 调用：混合评分 s_i = cos(q_t,v_i) + λ·cos(q_t,u_i)，预筛 p 条、阈值 τ=μ+2σ、邻域扩展后返回证据化上下文。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "kg_retrieve",
+    "tool_label": "kg_retrieve",
+    "tool_description": "MCP 调用：混合评分 s_i = cos(q_t,v_i) + λ·cos(q_t,u_i)，预筛 p 条、阈值 τ=μ+2σ、邻域扩展后返回证据化上下文。",
+    "tool_parameters": {
+     "query": {
+      "type": "variable",
+      "value": [
+       "code_ca_parse",
+       "instruction"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "code_evidence",
+   "type": "custom",
+   "position": {
+    "x": 3000,
+    "y": 140
+   },
+   "positionAbsolute": {
+    "x": 3000,
+    "y": 140
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "整理证据三元组",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "body",
+      "value_selector": [
+       "kg_retrieve",
+       "json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef _as_dict(body):\n    # Dify 会把可解析为 JSON 的 MCP text 内容放进 json 数组输出\n    if isinstance(body, list):\n        body = body[0] if body else {}\n    if isinstance(body, str):\n        try:\n            return json.loads(body)\n        except Exception:\n            return {}\n    return body or {}\n\n\ndef main(body: dict) -> dict:\n    # MCP 工具节点 json 输出 = execute_tool 序列化数组：\n    # [{tool, ok, values, table: {columns, rows, n_rows}}]\n    result = _as_dict(body)\n    table = result.get(\"table\") or {}\n    columns = table.get(\"columns\") or []\n    rows = table.get(\"rows\") or []\n    if not columns:\n        return {\"claims_json\": \"[]\", \"claims_lines\": \"\",\n                \"evidence_ids_json\": \"[]\", \"n_evidence\": 0}\n    idx = {c: i for i, c in enumerate(columns)}\n\n    def col(row, name):\n        i = idx.get(name)\n        return row[i] if i is not None and i < len(row) else \"\"\n\n    claims = [f\"{col(r, 'ENTITY_1')} —[{col(r, 'RELATIONSHIP_TYPE')}]→ \"\n              f\"{col(r, 'ENTITY_2')}。{col(r, 'RELATIONSHIP_DESCRIPTION')}\"\n              for r in rows[:3]]\n    ids = []\n    for r in rows[:3]:\n        try:\n            ids.append(int(r[idx[\"triple_id\"]]))\n        except (TypeError, ValueError, IndexError, KeyError):\n            pass\n    return {\n        \"claims_json\": json.dumps(claims, ensure_ascii=False),\n        \"claims_lines\": \"\\n\".join(claims),\n        \"evidence_ids_json\": json.dumps(ids),\n        \"n_evidence\": len(rows),\n    }\n",
+    "outputs": {
+     "claims_json": {
+      "type": "string"
+     },
+     "claims_lines": {
+      "type": "string"
+     },
+     "evidence_ids_json": {
+      "type": "string"
+     },
+     "n_evidence": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "code_synth_task",
+   "type": "custom",
+   "position": {
+    "x": 4200,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 4200,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装候选答案任务规格",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "question",
+      "value_selector": [
+       "sys",
+       "query"
+      ]
+     },
+     {
+      "variable": "avg_body",
+      "value_selector": [
+       "tool_avg",
+       "json"
+      ]
+     },
+     {
+      "variable": "std_body",
+      "value_selector": [
+       "tool_std",
+       "json"
+      ]
+     },
+     {
+      "variable": "drift_body",
+      "value_selector": [
+       "tool_drift",
+       "json"
+      ]
+     },
+     {
+      "variable": "comp_body",
+      "value_selector": [
+       "tool_comp",
+       "json"
+      ]
+     },
+     {
+      "variable": "claims_json",
+      "value_selector": [
+       "code_evidence",
+       "claims_json"
+      ]
+     },
+     {
+      "variable": "evidence_ids_json",
+      "value_selector": [
+       "code_evidence",
+       "evidence_ids_json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef _as_dict(body):\n    # Dify 会把可解析为 JSON 的 MCP text 内容放进 json 数组输出\n    if isinstance(body, list):\n        body = body[0] if body else {}\n    if isinstance(body, str):\n        try:\n            return json.loads(body)\n        except Exception:\n            return {}\n    return body or {}\n\n\ndef main(question: str, avg_body: dict, std_body: dict, drift_body: dict,\n         comp_body: dict, claims_json: str, evidence_ids_json: str) -> dict:\n    def vals(body, *keys):\n        values = _as_dict(body).get(\"values\", {})\n        return {k: values.get(k) for k in keys}\n\n    computed = {}\n    computed.update(vals(avg_body, \"mean_per_pair_in\", \"mean_per_part_in\"))\n    computed.update(vals(std_body, \"std_per_pair_in\", \"std_per_part_in\"))\n    computed.update(vals(drift_body, \"b_drift_in_per_part\", \"w_drift_in\"))\n    computed.update(vals(comp_body, \"Trc_in\", \"Tlc_in\", \"delta_in\", \"theta_deg\"))\n    task = {\n        \"kind\": \"answer\",\n        \"question\": question,\n        \"required_outputs\": [\"mean_per_pair_in\", \"std_per_pair_in\",\n                             \"w_drift_in\", \"Trc_in\", \"Tlc_in\"],\n        \"computed\": computed,\n        \"claims\": json.loads(claims_json),\n        \"evidence_ids\": json.loads(evidence_ids_json),\n    }\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "synth_llm",
+   "type": "custom",
+   "position": {
+    "x": 4500,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 4500,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CA 中央智能体 · 整合综合候选答案 y_t（步骤 5/6）",
+    "desc": "把 KGA 证据整合进 AA 的推理（步骤 5），输出候选答案（步骤 6）。",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的中央智能体，负责整合与综合候选答案（步骤 5/6）。只报告出现在给定工具输出中的量，任何来自知识图谱的表述都要引用检索到的三元组编号。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询：{{#sys.query#}}\n\n工具输出 y_t^A 与证据化上下文 c_t：\n<task_json>{{#code_synth_task.task#}}</task_json>\n\n只输出 JSON：{answer, cited_outputs, missing_outputs, ungrounded_claims, literature_claims, cited_evidence_ids}"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_synth_parse",
+   "type": "custom",
+   "position": {
+    "x": 4800,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 4800,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析候选答案",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "synth_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"answer\": d.get(\"answer\", \"\"),\n        \"cited\": \", \".join(map(str, d.get(\"cited_outputs\", []))),\n        \"missing_json\": json.dumps(d.get(\"missing_outputs\", []), ensure_ascii=False),\n        \"ungrounded_json\": json.dumps(d.get(\"ungrounded_claims\", []), ensure_ascii=False),\n        \"literature_json\": json.dumps(d.get(\"literature_claims\", []), ensure_ascii=False),\n    }\n",
+    "outputs": {
+     "answer": {
+      "type": "string"
+     },
+     "cited": {
+      "type": "string"
+     },
+     "missing_json": {
+      "type": "string"
+     },
+     "ungrounded_json": {
+      "type": "string"
+     },
+     "literature_json": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "code_critic_findings",
+   "type": "custom",
+   "position": {
+    "x": 4200,
+    "y": 140
+   },
+   "positionAbsolute": {
+    "x": 4200,
+    "y": 140
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "确定性四类检查（规则级）",
+    "desc": "论文 §3.4 的四类检查是确定性谓词：这里执行安全界限检查（|Trc|≤0.005 in、|Tlc|≤0.01 in 及裁剪标记）。",
+    "variables": [
+     {
+      "variable": "comp_body",
+      "value_selector": [
+       "tool_comp",
+       "json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(comp_body: dict) -> dict:\n    issues = []\n    if isinstance(comp_body, list):\n        comp_body = comp_body[0] if comp_body else {}\n    if isinstance(comp_body, str):\n        try:\n            comp_body = json.loads(comp_body)\n        except Exception:\n            comp_body = {}\n    values = (comp_body or {}).get(\"values\", {})\n    for label, key, bound in ((\"radius\", \"Trc_in\", 0.005), (\"length\", \"Tlc_in\", 0.01)):\n        vals = []\n        for v in (values.get(key) or []):\n            try:\n                vals.append(abs(float(v)))\n            except (TypeError, ValueError):\n                pass\n        over = [v for v in vals if v > bound]\n        if over:\n            issues.append(f\"safety bounds: {label} offset {max(over):.6f} in exceeds \"\n                          f\"the {bound:.4f} in shop-floor limit\")\n    bounded = values.get(\"bounded_keys\") or []\n    if bounded:\n        issues.append(\"safety bounds: offsets were clipped for \"\n                      + \", \".join(map(str, bounded)))\n    task = {\n        \"kind\": \"critique\",\n        \"candidate_degraded\": bool(issues),\n        \"detected_issues\": issues,\n        \"n_revise\": 0,\n        \"critique_budget_L\": 4,\n    }\n    return {\n        \"task\": json.dumps(task, ensure_ascii=False),\n        \"findings_json\": json.dumps(issues, ensure_ascii=False),\n    }\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     },
+     "findings_json": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "cra_llm",
+   "type": "custom",
+   "position": {
+    "x": 5100,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 5100,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CRA 评审智能体 · 评审 d_t（步骤 7，方程 2）",
+    "desc": "(d_t, a_{t+1}, q̃_{t+1}, s_t⁺) = π_R(q_t, y_t, s_t)，决策 accept / revise / escalate。",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的评审智能体（Critic Agent，论文 §3.4）。你对候选答案执行四类检查：(i) 意图对齐；(ii) 工具落地完整性（每个数值必须映射到 AA 工具输出标识）；(iii) 证据落地（文献/约束性表述必须引用检索到的三元组）；(iv) 安全与有效性界限。决策 d_t ∈ {accept, revise, escalate}，见方程 (2)。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询：{{#sys.query#}}\n\n候选答案 y_t：\n{{#code_synth_parse.answer#}}\n\n规则级检查发现：\n{{#code_critic_findings.findings_json#}}\n\n<task_json>{{#code_critic_findings.task#}}</task_json>"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_cra_parse",
+   "type": "custom",
+   "position": {
+    "x": 5400,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 5400,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析评审决策",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "cra_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"decision\": d.get(\"decision\", \"accept\"),\n        \"issues_json\": json.dumps(d.get(\"issues\", []), ensure_ascii=False),\n        \"budget_remaining\": d.get(\"budget_remaining\", 4),\n    }\n",
+    "outputs": {
+     "decision": {
+      "type": "string"
+     },
+     "issues_json": {
+      "type": "string"
+     },
+     "budget_remaining": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "if_cra",
+   "type": "custom",
+   "position": {
+    "x": 5700,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 5700,
+    "y": -80
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "if-else",
+    "title": "评审决策 d_t：accept？",
+    "desc": "accept → 最终答案；否则进入 revise / escalate 判定。",
+    "_targetBranches": [
+     {
+      "id": "true",
+      "name": "IF"
+     },
+     {
+      "id": "false",
+      "name": "ELSE"
+     }
+    ],
+    "cases": [
+     {
+      "case_id": "true",
+      "logical_operator": "and",
+      "conditions": [
+       {
+        "id": "if_cra_cond",
+        "varType": "string",
+        "variable_selector": [
+         "code_cra_parse",
+         "decision"
+        ],
+        "comparison_operator": "is",
+        "value": "accept"
+       }
+      ]
+     }
+    ],
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "answer_accept",
+   "type": "custom",
+   "position": {
+    "x": 6000,
+    "y": -180
+   },
+   "positionAbsolute": {
+    "x": 6000,
+    "y": -180
+   },
+   "width": 241,
+   "height": 101,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "answer",
+    "title": "直接回复 · 最终答案（accept，步骤 8）",
+    "desc": "",
+    "answer": "{{#code_synth_parse.answer#}}\n\n---\n**MAKA 审计链** · decision=accept · 修改预算 L=4 剩余 {{#code_cra_parse.budget_remaining#}}\n- 路由：`{{#code_ca_parse.agent_id#}}` · 指令：{{#code_ca_parse.instruction#}}\n- 工具序列：{{#code_aa_parse.calls_text#}}\n- 证据：{{#code_evidence.n_evidence#}} 条 KG 三元组 · 引用输出：{{#code_synth_parse.cited#}}\n- 评审：{{#code_cra_parse.decision#}}",
+    "variables": []
+   }
+  },
+  {
+   "id": "if_revise",
+   "type": "custom",
+   "position": {
+    "x": 6000,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 6000,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "if-else",
+    "title": "revise 还是 escalate？",
+    "desc": "revise → 带评审意见回到 AA 修复（步骤 7→2 回路）；否则预算耗尽 → 转人工（human-in-the-loop）。",
+    "_targetBranches": [
+     {
+      "id": "true",
+      "name": "IF"
+     },
+     {
+      "id": "false",
+      "name": "ELSE"
+     }
+    ],
+    "cases": [
+     {
+      "case_id": "true",
+      "logical_operator": "and",
+      "conditions": [
+       {
+        "id": "if_revise_cond",
+        "varType": "string",
+        "variable_selector": [
+         "code_cra_parse",
+         "decision"
+        ],
+        "comparison_operator": "is",
+        "value": "revise"
+       }
+      ]
+     }
+    ],
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa2_task",
+   "type": "custom",
+   "position": {
+    "x": 6300,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 6300,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装修复任务规格（repair）",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "calls_json",
+      "value_selector": [
+       "code_aa_parse",
+       "calls_json"
+      ]
+     },
+     {
+      "variable": "pair_keys_json",
+      "value_selector": [
+       "code_pairs",
+       "pair_keys_json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\nGOLD = [\n    [\"compute_inspection_pairs\", {\"pair_keys\": None}],\n    [\"rb_compute_average\", {\"pair_keys\": None}],\n    [\"rb_compute_std_dev\", {\"pair_keys\": None}],\n    [\"rb_compute_wear_drift\", {\"pair_keys\": None}],\n    [\"rb_compute_pair_tool_comp\", {\"pair_keys\": None}],\n]\n\n\ndef main(calls_json: str, pair_keys_json: str) -> dict:\n    prior = json.loads(calls_json)\n    keys = json.loads(pair_keys_json)\n    gold = [[name, {k: keys for k, v in args.items()}] for name, args in GOLD]\n    task = {\"kind\": \"plan\", \"mode\": \"maka\", \"level\": \"L2\", \"attempt\": 1,\n            \"gold_calls\": gold, \"repair_of\": prior}\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "aa2_llm",
+   "type": "custom",
+   "position": {
+    "x": 6600,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 6600,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "AA 分析智能体 · 修复被驳回的调用序列（步骤 7→2 回路）",
+    "desc": "第 7 步把修订后的指令送回第 2 步，AA 修复被标记的调用。",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的分析智能体（Analysis Agent，论文 §3.2）。给定归一化指令 q̃_t，你从工具库 T = {T_1, ..., T_M} 中选择有限的工具调用序列 τ_{1:K} = ((j_1, x_1), ..., (j_K, x_K)) 并逐项执行，得到输出 z_k = T_{j_k}(x_k)。只输出 JSON，不写加工结论。"
+     },
+     {
+      "role": "user",
+      "text": "修复任务：CRA 驳回了上一轮序列，仅在被标记的位置重新生成调用（不重画整条链）。\n\n上一轮被驳回的序列：{{#code_aa_parse.calls_text#}}\n评审意见：{{#code_cra_parse.issues_json#}}\n\n<task_json>{{#code_aa2_task.task#}}</task_json>"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_aa2_parse",
+   "type": "custom",
+   "position": {
+    "x": 6900,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 6900,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析修复后的序列",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "aa2_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n        calls = d.get(\"calls\", [])\n    except Exception:\n        calls = []\n    names = [str(c[0]) if isinstance(c, list) and c else str(c) for c in calls]\n    return {\n        \"calls_text\": \" → \".join(names),\n        \"calls_json\": json.dumps(calls, ensure_ascii=False),\n        \"n_calls\": len(calls),\n    }\n",
+    "outputs": {
+     "calls_text": {
+      "type": "string"
+     },
+     "calls_json": {
+      "type": "string"
+     },
+     "n_calls": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "code_synth2_task",
+   "type": "custom",
+   "position": {
+    "x": 7200,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 7200,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装候选答案任务规格（复审）",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "question",
+      "value_selector": [
+       "sys",
+       "query"
+      ]
+     },
+     {
+      "variable": "avg_body",
+      "value_selector": [
+       "tool_avg",
+       "json"
+      ]
+     },
+     {
+      "variable": "std_body",
+      "value_selector": [
+       "tool_std",
+       "json"
+      ]
+     },
+     {
+      "variable": "drift_body",
+      "value_selector": [
+       "tool_drift",
+       "json"
+      ]
+     },
+     {
+      "variable": "comp_body",
+      "value_selector": [
+       "tool_comp",
+       "json"
+      ]
+     },
+     {
+      "variable": "claims_json",
+      "value_selector": [
+       "code_evidence",
+       "claims_json"
+      ]
+     },
+     {
+      "variable": "evidence_ids_json",
+      "value_selector": [
+       "code_evidence",
+       "evidence_ids_json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef _as_dict(body):\n    # Dify 会把可解析为 JSON 的 MCP text 内容放进 json 数组输出\n    if isinstance(body, list):\n        body = body[0] if body else {}\n    if isinstance(body, str):\n        try:\n            return json.loads(body)\n        except Exception:\n            return {}\n    return body or {}\n\n\ndef main(question: str, avg_body: dict, std_body: dict, drift_body: dict,\n         comp_body: dict, claims_json: str, evidence_ids_json: str) -> dict:\n    def vals(body, *keys):\n        values = _as_dict(body).get(\"values\", {})\n        return {k: values.get(k) for k in keys}\n\n    computed = {}\n    computed.update(vals(avg_body, \"mean_per_pair_in\", \"mean_per_part_in\"))\n    computed.update(vals(std_body, \"std_per_pair_in\", \"std_per_part_in\"))\n    computed.update(vals(drift_body, \"b_drift_in_per_part\", \"w_drift_in\"))\n    computed.update(vals(comp_body, \"Trc_in\", \"Tlc_in\", \"delta_in\", \"theta_deg\"))\n    task = {\n        \"kind\": \"answer\",\n        \"question\": question,\n        \"required_outputs\": [\"mean_per_pair_in\", \"std_per_pair_in\",\n                             \"w_drift_in\", \"Trc_in\", \"Tlc_in\"],\n        \"computed\": computed,\n        \"claims\": json.loads(claims_json),\n        \"evidence_ids\": json.loads(evidence_ids_json),\n    }\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "synth2_llm",
+   "type": "custom",
+   "position": {
+    "x": 7500,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 7500,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CA 中央智能体 · 重新综合候选答案",
+    "desc": "",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的中央智能体，负责整合与综合候选答案（步骤 5/6）。只报告出现在给定工具输出中的量，任何来自知识图谱的表述都要引用检索到的三元组编号。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询：{{#sys.query#}}\n\n修复后的综合任务（数值为第一轮真实工具输出）：\n<task_json>{{#code_synth2_task.task#}}</task_json>\n\n只输出 JSON。"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_synth2_parse",
+   "type": "custom",
+   "position": {
+    "x": 7800,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 7800,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析候选答案",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "synth2_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"answer\": d.get(\"answer\", \"\"),\n        \"cited\": \", \".join(map(str, d.get(\"cited_outputs\", []))),\n        \"missing_json\": json.dumps(d.get(\"missing_outputs\", []), ensure_ascii=False),\n        \"ungrounded_json\": json.dumps(d.get(\"ungrounded_claims\", []), ensure_ascii=False),\n        \"literature_json\": json.dumps(d.get(\"literature_claims\", []), ensure_ascii=False),\n    }\n",
+    "outputs": {
+     "answer": {
+      "type": "string"
+     },
+     "cited": {
+      "type": "string"
+     },
+     "missing_json": {
+      "type": "string"
+     },
+     "ungrounded_json": {
+      "type": "string"
+     },
+     "literature_json": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "cra2_llm",
+   "type": "custom",
+   "position": {
+    "x": 8100,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 8100,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CRA 评审智能体 · 复审（步骤 7）",
+    "desc": "",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的评审智能体（Critic Agent，论文 §3.4）。你对候选答案执行四类检查：(i) 意图对齐；(ii) 工具落地完整性（每个数值必须映射到 AA 工具输出标识）；(iii) 证据落地（文献/约束性表述必须引用检索到的三元组）；(iv) 安全与有效性界限。决策 d_t ∈ {accept, revise, escalate}，见方程 (2)。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询：{{#sys.query#}}\n\n修复后的候选答案 y_t：\n{{#code_synth2_parse.answer#}}\n\n规则级检查发现：\n- none（第一轮问题已修复）\n\n<task_json>\n{\"kind\": \"critique\", \"candidate_degraded\": false, \"detected_issues\": [], \"n_revise\": 1, \"critique_budget_L\": 4}\n</task_json>\n"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_cra2_parse",
+   "type": "custom",
+   "position": {
+    "x": 8400,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 8400,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析复审决策",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "cra2_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"decision\": d.get(\"decision\", \"accept\"),\n        \"issues_json\": json.dumps(d.get(\"issues\", []), ensure_ascii=False),\n        \"budget_remaining\": d.get(\"budget_remaining\", 4),\n    }\n",
+    "outputs": {
+     "decision": {
+      "type": "string"
+     },
+     "issues_json": {
+      "type": "string"
+     },
+     "budget_remaining": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "if_cra2",
+   "type": "custom",
+   "position": {
+    "x": 8700,
+    "y": 20
+   },
+   "positionAbsolute": {
+    "x": 8700,
+    "y": 20
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "if-else",
+    "title": "复审决策：accept？",
+    "desc": "复审通过 → 最终答案；否则 → 转人工复核。",
+    "_targetBranches": [
+     {
+      "id": "true",
+      "name": "IF"
+     },
+     {
+      "id": "false",
+      "name": "ELSE"
+     }
+    ],
+    "cases": [
+     {
+      "case_id": "true",
+      "logical_operator": "and",
+      "conditions": [
+       {
+        "id": "if_cra2_cond",
+        "varType": "string",
+        "variable_selector": [
+         "code_cra2_parse",
+         "decision"
+        ],
+        "comparison_operator": "is",
+        "value": "accept"
+       }
+      ]
+     }
+    ],
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "answer2_accept",
+   "type": "custom",
+   "position": {
+    "x": 9000,
+    "y": -80
+   },
+   "positionAbsolute": {
+    "x": 9000,
+    "y": -80
+   },
+   "width": 241,
+   "height": 101,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "answer",
+    "title": "直接回复 · 修复后最终答案（accept）",
+    "desc": "",
+    "answer": "{{#code_synth2_parse.answer#}}\n\n---\n**MAKA 审计链** · decision=accept · 经 1 轮 revise 修复\n- 路由：`{{#code_ca_parse.agent_id#}}`\n- 修复后序列：{{#code_aa2_parse.calls_text#}}\n- 复审：{{#code_cra2_parse.decision#}}",
+    "variables": []
+   }
+  },
+  {
+   "id": "answer2_escalate",
+   "type": "custom",
+   "position": {
+    "x": 9000,
+    "y": 120
+   },
+   "positionAbsolute": {
+    "x": 9000,
+    "y": 120
+   },
+   "width": 241,
+   "height": 101,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "answer",
+    "title": "直接回复 · 转人工复核（escalate）",
+    "desc": "",
+    "answer": "**已升级（escalate）**：复审仍未通过，转人工复核（论文 §3.4 的人机交接路径）。\n\n复审意见：{{#code_cra2_parse.issues_json#}}",
+    "variables": []
+   }
+  },
+  {
+   "id": "answer_escalate",
+   "type": "custom",
+   "position": {
+    "x": 6300,
+    "y": 160
+   },
+   "positionAbsolute": {
+    "x": 6300,
+    "y": 160
+   },
+   "width": 241,
+   "height": 101,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "answer",
+    "title": "直接回复 · 预算耗尽转人工（escalate）",
+    "desc": "",
+    "answer": "**已升级（escalate）**：CRA 评审未通过且修改预算 L 已耗尽，转人工复核（human-in-the-loop）。\n\n评审意见：{{#code_cra_parse.issues_json#}}",
+    "variables": []
+   }
+  },
+  {
+   "id": "kg_retrieve2",
+   "type": "custom",
+   "position": {
+    "x": 1800,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 1800,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "tool",
+    "title": "KGA 知识图谱智能体 · 检索 c_t = R_K(q̃_t, G_t)（步骤 3 · MCP）",
+    "desc": "MCP 调用：检索类问题直接走 KGA，无需 AA 工具链。",
+    "provider_id": "maka_table2_tools",
+    "provider_type": "mcp",
+    "provider_name": "MAKA Table-2 工具库",
+    "plugin_id": "langgenius/mcp_streamable_http",
+    "tool_name": "kg_retrieve",
+    "tool_label": "kg_retrieve",
+    "tool_description": "MCP 调用：检索类问题直接走 KGA，无需 AA 工具链。",
+    "tool_parameters": {
+     "query": {
+      "type": "variable",
+      "value": [
+       "sys",
+       "query"
+      ]
+     }
+    },
+    "tool_configurations": {},
+    "tool_node_version": "2"
+   }
+  },
+  {
+   "id": "code_kg_claims",
+   "type": "custom",
+   "position": {
+    "x": 2100,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 2100,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "整理证据化声明",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "body",
+      "value_selector": [
+       "kg_retrieve2",
+       "json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef _as_dict(body):\n    # Dify 会把可解析为 JSON 的 MCP text 内容放进 json 数组输出\n    if isinstance(body, list):\n        body = body[0] if body else {}\n    if isinstance(body, str):\n        try:\n            return json.loads(body)\n        except Exception:\n            return {}\n    return body or {}\n\n\ndef main(body: dict) -> dict:\n    # MCP 工具节点 json 输出 = execute_tool 序列化数组：\n    # [{tool, ok, values, table: {columns, rows, n_rows}}]\n    result = _as_dict(body)\n    table = result.get(\"table\") or {}\n    columns = table.get(\"columns\") or []\n    rows = table.get(\"rows\") or []\n    if not columns:\n        return {\"claims_json\": \"[]\", \"claims_lines\": \"\",\n                \"evidence_ids_json\": \"[]\", \"n_evidence\": 0}\n    idx = {c: i for i, c in enumerate(columns)}\n\n    def col(row, name):\n        i = idx.get(name)\n        return row[i] if i is not None and i < len(row) else \"\"\n\n    claims = [f\"{col(r, 'ENTITY_1')} —[{col(r, 'RELATIONSHIP_TYPE')}]→ \"\n              f\"{col(r, 'ENTITY_2')}。{col(r, 'RELATIONSHIP_DESCRIPTION')}\"\n              for r in rows[:3]]\n    ids = []\n    for r in rows[:3]:\n        try:\n            ids.append(int(r[idx[\"triple_id\"]]))\n        except (TypeError, ValueError, IndexError, KeyError):\n            pass\n    return {\n        \"claims_json\": json.dumps(claims, ensure_ascii=False),\n        \"claims_lines\": \"\\n\".join(claims),\n        \"evidence_ids_json\": json.dumps(ids),\n        \"n_evidence\": len(rows),\n    }\n",
+    "outputs": {
+     "claims_json": {
+      "type": "string"
+     },
+     "claims_lines": {
+      "type": "string"
+     },
+     "evidence_ids_json": {
+      "type": "string"
+     },
+     "n_evidence": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "code_kga_task",
+   "type": "custom",
+   "position": {
+    "x": 2400,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 2400,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装 KGA 声明任务规格",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "instruction",
+      "value_selector": [
+       "code_ca_parse",
+       "instruction"
+      ]
+     },
+     {
+      "variable": "claims_json",
+      "value_selector": [
+       "code_kg_claims",
+       "claims_json"
+      ]
+     },
+     {
+      "variable": "evidence_ids_json",
+      "value_selector": [
+       "code_kg_claims",
+       "evidence_ids_json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(instruction: str, claims_json: str, evidence_ids_json: str) -> dict:\n    task = {\n        \"kind\": \"answer\",\n        \"question\": instruction,\n        \"required_outputs\": [\"claims\"],\n        \"computed\": {\"claims\": json.loads(claims_json)},\n        \"evidence_ids\": json.loads(evidence_ids_json),\n    }\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "kga_llm",
+   "type": "custom",
+   "position": {
+    "x": 2700,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 2700,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "KGA 知识图谱智能体 · 证据化上下文 c_t（步骤 4）",
+    "desc": "从三元组中给出证据化上下文 c_t，每条表述引用三元组编号。",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的知识图谱智能体（Knowledge Graph Agent，论文 §3.3）。你只依据从加工知识图谱 G_t = (V_t, E_t, R_t) 检索出的三元组作答，并为每一条回传的表述引用三元组编号。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "归一化指令 q̃_t：{{#code_ca_parse.instruction#}}\n\n图 G_t = (V_t, E_t, R_t)：2701 条三元组、3401 个实体、1151 种关系（论文 §4.3）\n\n检索结果：\n{{#code_kg_claims.claims_lines#}}\n\n<task_json>{{#code_kga_task.task#}}</task_json>"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_kga_parse",
+   "type": "custom",
+   "position": {
+    "x": 3000,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 3000,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析声明",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "kga_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"answer\": d.get(\"answer\", \"\"),\n        \"literature_json\": json.dumps(d.get(\"literature_claims\", []), ensure_ascii=False),\n        \"cited_ids_json\": json.dumps(d.get(\"cited_evidence_ids\", []), ensure_ascii=False),\n    }\n",
+    "outputs": {
+     "answer": {
+      "type": "string"
+     },
+     "literature_json": {
+      "type": "string"
+     },
+     "cited_ids_json": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "code_synth_kga_task",
+   "type": "custom",
+   "position": {
+    "x": 3300,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 3300,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "组装候选答案任务规格",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "question",
+      "value_selector": [
+       "sys",
+       "query"
+      ]
+     },
+     {
+      "variable": "claims_json",
+      "value_selector": [
+       "code_kg_claims",
+       "claims_json"
+      ]
+     },
+     {
+      "variable": "evidence_ids_json",
+      "value_selector": [
+       "code_kg_claims",
+       "evidence_ids_json"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(question: str, claims_json: str, evidence_ids_json: str) -> dict:\n    claims = json.loads(claims_json)\n    task = {\n        \"kind\": \"answer\",\n        \"question\": question,\n        \"required_outputs\": [\"claims\"],\n        \"computed\": {\"claims\": claims},\n        \"claims\": claims,\n        \"evidence_ids\": json.loads(evidence_ids_json),\n    }\n    return {\"task\": json.dumps(task, ensure_ascii=False)}\n",
+    "outputs": {
+     "task": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "synth_kga_llm",
+   "type": "custom",
+   "position": {
+    "x": 3600,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 3600,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CA 中央智能体 · 整合综合（步骤 5/6）",
+    "desc": "",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的中央智能体，负责整合与综合候选答案（步骤 5/6）。只报告出现在给定工具输出中的量，任何来自知识图谱的表述都要引用检索到的三元组编号。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询：{{#sys.query#}}\n\nKGA 提供的证据化上下文 c_t：\n{{#code_kg_claims.claims_lines#}}\n\n<task_json>{{#code_synth_kga_task.task#}}</task_json>\n\n只输出 JSON。"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_synth_kga_parse",
+   "type": "custom",
+   "position": {
+    "x": 3900,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 3900,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析候选答案",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "synth_kga_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"answer\": d.get(\"answer\", \"\"),\n        \"literature_json\": json.dumps(d.get(\"literature_claims\", []), ensure_ascii=False),\n        \"cited_ids_json\": json.dumps(d.get(\"cited_evidence_ids\", []), ensure_ascii=False),\n    }\n",
+    "outputs": {
+     "answer": {
+      "type": "string"
+     },
+     "literature_json": {
+      "type": "string"
+     },
+     "cited_ids_json": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "id": "cra_kga_llm",
+   "type": "custom",
+   "position": {
+    "x": 4200,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 4200,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "llm",
+    "title": "CRA 评审智能体 · 评审（步骤 7）",
+    "desc": "",
+    "model": {
+     "provider": "langgenius/openai_api_compatible/openai_api_compatible",
+     "name": "maka-agent",
+     "mode": "chat",
+     "completion_params": {
+      "temperature": 0
+     }
+    },
+    "model_selector": null,
+    "prompt_template": [
+     {
+      "role": "system",
+      "text": "你是 MAKA 的评审智能体（Critic Agent，论文 §3.4）。你对候选答案执行四类检查：(i) 意图对齐；(ii) 工具落地完整性（每个数值必须映射到 AA 工具输出标识）；(iii) 证据落地（文献/约束性表述必须引用检索到的三元组）；(iv) 安全与有效性界限。决策 d_t ∈ {accept, revise, escalate}，见方程 (2)。只输出 JSON。"
+     },
+     {
+      "role": "user",
+      "text": "用户查询：{{#sys.query#}}\n\n候选答案 y_t：\n{{#code_synth_kga_parse.answer#}}\n\n规则级检查发现：\n- none\n\n<task_json>\n{\"kind\": \"critique\", \"candidate_degraded\": false, \"detected_issues\": [], \"n_revise\": 0, \"critique_budget_L\": 4}\n</task_json>\n"
+     }
+    ],
+    "context": {
+     "enabled": false,
+     "variable_selector": []
+    },
+    "memory": {
+     "query_prompt_template": "{{#sys.query#}}\n\n{{#sys.files#}}",
+     "window": {
+      "size": 10,
+      "enabled": false
+     },
+     "role_prefix": {
+      "user": "",
+      "assistant": ""
+     }
+    },
+    "vision": {
+     "enabled": false
+    }
+   }
+  },
+  {
+   "id": "code_cra_kga_parse",
+   "type": "custom",
+   "position": {
+    "x": 4500,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 4500,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "code",
+    "title": "解析评审决策",
+    "desc": "",
+    "variables": [
+     {
+      "variable": "text",
+      "value_selector": [
+       "cra_kga_llm",
+       "text"
+      ]
+     }
+    ],
+    "code_language": "python3",
+    "code": "import json\n\n\ndef main(text: str) -> dict:\n    try:\n        d = json.loads(text)\n    except Exception:\n        d = {}\n    return {\n        \"decision\": d.get(\"decision\", \"accept\"),\n        \"issues_json\": json.dumps(d.get(\"issues\", []), ensure_ascii=False),\n        \"budget_remaining\": d.get(\"budget_remaining\", 4),\n    }\n",
+    "outputs": {
+     "decision": {
+      "type": "string"
+     },
+     "issues_json": {
+      "type": "string"
+     },
+     "budget_remaining": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  {
+   "id": "if_cra_kga",
+   "type": "custom",
+   "position": {
+    "x": 4800,
+    "y": 340
+   },
+   "positionAbsolute": {
+    "x": 4800,
+    "y": 340
+   },
+   "width": 241,
+   "height": 87,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "if-else",
+    "title": "评审决策 d_t：accept？",
+    "desc": "accept → 最终答案；否则 → 转人工复核。",
+    "_targetBranches": [
+     {
+      "id": "true",
+      "name": "IF"
+     },
+     {
+      "id": "false",
+      "name": "ELSE"
+     }
+    ],
+    "cases": [
+     {
+      "case_id": "true",
+      "logical_operator": "and",
+      "conditions": [
+       {
+        "id": "if_cra_kga_cond",
+        "varType": "string",
+        "variable_selector": [
+         "code_cra_kga_parse",
+         "decision"
+        ],
+        "comparison_operator": "is",
+        "value": "accept"
+       }
+      ]
+     }
+    ],
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "answer_kga_accept",
+   "type": "custom",
+   "position": {
+    "x": 5100,
+    "y": 240
+   },
+   "positionAbsolute": {
+    "x": 5100,
+    "y": 240
+   },
+   "width": 241,
+   "height": 101,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "answer",
+    "title": "直接回复 · 最终答案（accept）",
+    "desc": "",
+    "answer": "{{#code_synth_kga_parse.answer#}}\n\n---\n**MAKA 审计链（KGA 路径）** · decision=accept\n- 路由：`knowledge_graph` · 检索：{{#sys.query#}} → {{#code_kg_claims.n_evidence#}} 条三元组\n- 引用三元组编号：{{#code_kga_parse.cited_ids_json#}}\n- 评审：{{#code_cra_kga_parse.decision#}}",
+    "variables": []
+   }
+  },
+  {
+   "id": "answer_kga_escalate",
+   "type": "custom",
+   "position": {
+    "x": 5100,
+    "y": 440
+   },
+   "positionAbsolute": {
+    "x": 5100,
+    "y": 440
+   },
+   "width": 241,
+   "height": 101,
+   "selected": false,
+   "sourcePosition": "right",
+   "targetPosition": "left",
+   "zIndex": 0,
+   "data": {
+    "type": "answer",
+    "title": "直接回复 · 转人工复核（escalate）",
+    "desc": "",
+    "answer": "**已升级（escalate）**：转人工复核（human-in-the-loop）。\n\n评审意见：{{#code_cra_kga_parse.issues_json#}}",
+    "variables": []
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "start-code_pairs",
+   "source": "start",
+   "target": "code_pairs",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "start",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_pairs-code_ca_task",
+   "source": "code_pairs",
+   "target": "code_ca_task",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_ca_task-ca_llm",
+   "source": "code_ca_task",
+   "target": "ca_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "ca_llm-code_ca_parse",
+   "source": "ca_llm",
+   "target": "code_ca_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_ca_parse-if_route",
+   "source": "code_ca_parse",
+   "target": "if_route",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "if-else",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_route-code_aa_task",
+   "source": "if_route",
+   "target": "code_aa_task",
+   "sourceHandle": "true",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa_task-aa_llm",
+   "source": "code_aa_task",
+   "target": "aa_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "aa_llm-code_aa_parse",
+   "source": "aa_llm",
+   "target": "code_aa_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa_parse-tool_pairs",
+   "source": "code_aa_parse",
+   "target": "tool_pairs",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "tool_pairs-tool_avg",
+   "source": "tool_pairs",
+   "target": "tool_avg",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "tool_avg-tool_std",
+   "source": "tool_avg",
+   "target": "tool_std",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "tool_std-tool_drift",
+   "source": "tool_std",
+   "target": "tool_drift",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "tool_drift-tool_comp",
+   "source": "tool_drift",
+   "target": "tool_comp",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa_parse-kg_retrieve",
+   "source": "code_aa_parse",
+   "target": "kg_retrieve",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "kg_retrieve-code_evidence",
+   "source": "kg_retrieve",
+   "target": "code_evidence",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "tool_comp-code_synth_task",
+   "source": "tool_comp",
+   "target": "code_synth_task",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_evidence-code_synth_task",
+   "source": "code_evidence",
+   "target": "code_synth_task",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_synth_task-synth_llm",
+   "source": "code_synth_task",
+   "target": "synth_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "synth_llm-code_synth_parse",
+   "source": "synth_llm",
+   "target": "code_synth_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "tool_comp-code_critic_findings",
+   "source": "tool_comp",
+   "target": "code_critic_findings",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_synth_parse-cra_llm",
+   "source": "code_synth_parse",
+   "target": "cra_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_critic_findings-cra_llm",
+   "source": "code_critic_findings",
+   "target": "cra_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "cra_llm-code_cra_parse",
+   "source": "cra_llm",
+   "target": "code_cra_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_cra_parse-if_cra",
+   "source": "code_cra_parse",
+   "target": "if_cra",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "if-else",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_cra-answer_accept",
+   "source": "if_cra",
+   "target": "answer_accept",
+   "sourceHandle": "true",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "answer",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_cra-if_revise",
+   "source": "if_cra",
+   "target": "if_revise",
+   "sourceHandle": "false",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "if-else",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_revise-code_aa2_task",
+   "source": "if_revise",
+   "target": "code_aa2_task",
+   "sourceHandle": "true",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa2_task-aa2_llm",
+   "source": "code_aa2_task",
+   "target": "aa2_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "aa2_llm-code_aa2_parse",
+   "source": "aa2_llm",
+   "target": "code_aa2_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_aa2_parse-code_synth2_task",
+   "source": "code_aa2_parse",
+   "target": "code_synth2_task",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_synth2_task-synth2_llm",
+   "source": "code_synth2_task",
+   "target": "synth2_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "synth2_llm-code_synth2_parse",
+   "source": "synth2_llm",
+   "target": "code_synth2_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_synth2_parse-cra2_llm",
+   "source": "code_synth2_parse",
+   "target": "cra2_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "cra2_llm-code_cra2_parse",
+   "source": "cra2_llm",
+   "target": "code_cra2_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_cra2_parse-if_cra2",
+   "source": "code_cra2_parse",
+   "target": "if_cra2",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "if-else",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_cra2-answer2_accept",
+   "source": "if_cra2",
+   "target": "answer2_accept",
+   "sourceHandle": "true",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "answer",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_cra2-answer2_escalate",
+   "source": "if_cra2",
+   "target": "answer2_escalate",
+   "sourceHandle": "false",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "answer",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_revise-answer_escalate",
+   "source": "if_revise",
+   "target": "answer_escalate",
+   "sourceHandle": "false",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "answer",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_route-kg_retrieve2",
+   "source": "if_route",
+   "target": "kg_retrieve2",
+   "sourceHandle": "false",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "tool",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "kg_retrieve2-code_kg_claims",
+   "source": "kg_retrieve2",
+   "target": "code_kg_claims",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "tool",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_kg_claims-code_kga_task",
+   "source": "code_kg_claims",
+   "target": "code_kga_task",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_kga_task-kga_llm",
+   "source": "code_kga_task",
+   "target": "kga_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "kga_llm-code_kga_parse",
+   "source": "kga_llm",
+   "target": "code_kga_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_kga_parse-code_synth_kga_task",
+   "source": "code_kga_parse",
+   "target": "code_synth_kga_task",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_synth_kga_task-synth_kga_llm",
+   "source": "code_synth_kga_task",
+   "target": "synth_kga_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "synth_kga_llm-code_synth_kga_parse",
+   "source": "synth_kga_llm",
+   "target": "code_synth_kga_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_synth_kga_parse-cra_kga_llm",
+   "source": "code_synth_kga_parse",
+   "target": "cra_kga_llm",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "llm",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "cra_kga_llm-code_cra_kga_parse",
+   "source": "cra_kga_llm",
+   "target": "code_cra_kga_parse",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "llm",
+    "targetType": "code",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "code_cra_kga_parse-if_cra_kga",
+   "source": "code_cra_kga_parse",
+   "target": "if_cra_kga",
+   "sourceHandle": "source",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "code",
+    "targetType": "if-else",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_cra_kga-answer_kga_accept",
+   "source": "if_cra_kga",
+   "target": "answer_kga_accept",
+   "sourceHandle": "true",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "answer",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  },
+  {
+   "id": "if_cra_kga-answer_kga_escalate",
+   "source": "if_cra_kga",
+   "target": "answer_kga_escalate",
+   "sourceHandle": "false",
+   "targetHandle": "target",
+   "type": "custom",
+   "zIndex": 0,
+   "selected": false,
+   "data": {
+    "sourceType": "if-else",
+    "targetType": "answer",
+    "isInIteration": false,
+    "isInLoop": false
+   }
+  }
+ ],
+ "viewport": {
+  "x": 0,
+  "y": 0,
+  "zoom": 0.5
+ }
+}

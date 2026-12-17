@@ -1,0 +1,17 @@
+part_id,scan_file,n_points,total_rms_in,total_max_abs_in,total_mean_in
+1,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_01.ply,23048,0.006089679203942654,0.012042174900061896,0.0001563290219475612
+2,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_02.ply,23048,0.006117870010219328,0.012460121949284433,0.00016432336991235681
+3,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_03.ply,23048,0.006139036276499096,0.012443526358911838,0.0001358683328129716
+4,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_04.ply,23048,0.006038565890224296,0.01228394532468633,0.00020511483848283896
+5,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_05.ply,23048,0.006158593505489422,0.012963296940296519,0.00020419932752270296
+6,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_06.ply,23048,0.0061102690731638515,0.012988427073036324,0.00027603770722043036
+7,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_07.ply,23048,0.006157572288274107,0.01267542404242694,0.00029516603544305363
+8,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_08.ply,23048,0.00621233080114029,0.012798999255102124,0.0003992254716092749
+9,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_09.ply,23048,0.006165874464743502,0.013330313208308789,0.0005143454491741621
+10,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_10.ply,23048,0.006183051203492995,0.012688709362040607,0.000499257562186738
+11,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_11.ply,23048,0.006118834717410492,0.012873910993640561,0.0004918636482856198
+12,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_12.ply,23048,0.006198695655305268,0.01393386222176726,0.0006283289972658407
+13,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_13.ply,23048,0.006219033518614543,0.01340572580055412,0.0006152265970077316
+14,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_14.ply,23048,0.00622844741845397,0.013435127290798871,0.000682017405868114
+15,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_15.ply,23048,0.006225449362450809,0.013412027965059595,0.0007372424745696087
+16,D:\桌面\MAKA\digital_twin\vmware_share\phase2_servo\open3d_scans\part_16.ply,23048,0.006233371172275411,0.013341000601200092,0.0008277466881893526

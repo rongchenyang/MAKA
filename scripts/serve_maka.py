@@ -41,6 +41,24 @@ def _bool(text: str) -> bool:
     return text.strip().lower() not in ("0", "false", "no", "off", "n", "f")
 
 
+def _load_env_file(path: Path) -> None:
+    """Load KEY=VALUE lines from a gitignored secrets file (e.g. .env.bridge).
+
+    Existing environment variables win, so an interactive shell can still
+    override the file.
+    """
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="MAKA -> Dify HTTP bridge (OpenAI-compatible model + tools + retrieval)")
@@ -70,6 +88,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    _load_env_file(ROOT / ".env.bridge")
     args = parse_args(argv)
 
     if args.write_openapi:

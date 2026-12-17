@@ -1,0 +1,5 @@
+T1 P1 Z0.0 D0.5000 ;1/2 in 4-flute ball end mill, rough/semi-finishing
+T2 P2 Z0.0 D0.2500 ;1/4 in 6-flute undercutting end mill, finishing
+T3 P3 Z1.273 D0.201 ;#7 tap drill 
+T99999 P99999 Z0.1 ;big tool number 
+T4 P4 Z0 D.005 ;Added 20131029 

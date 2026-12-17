@@ -34,18 +34,18 @@ MAKA 桥接（scripts/serve_maka.py，仅标准库 HTTP）
 ```bash
 pip install -r requirements.txt          # 一次性
 python scripts/build_kg.py               # 首次建图：/retrieval 与 maka/maka-nocritic 预设要用
-python scripts/serve_maka.py --host 0.0.0.0 --port 8000 --warmup
+python scripts/serve_maka.py --host 0.0.0.0 --port 8800 --warmup
 ```
 
 启动横幅会打印 Dify 侧要填的地址。常用参数：
 
 | 参数 | 默认 | 说明 |
 | --- | --- | --- |
-| `--host` / `--port` | `0.0.0.0` / `8000` | Docker 容器要能访问，所以默认不只监听 127.0.0.1 |
+| `--host` / `--port` | `0.0.0.0` / `8800` | Docker 容器要能访问，所以默认不只监听 127.0.0.1 |
 | `--profile` | 配置默认 | 模拟后端的模型剖面：`GPT-OSS-20b`、`Qwen3-VL-8b`、`Qwen3-VL-30b`、`Qwen3-VL-4b`、`Ministral3-14b`、`Granite-4H-Tiny` |
 | `--backend` | `simulated` | 改成 `openai_compat` 即接 LM Studio（配 `--model`、`llm.base_url`） |
 | `--api-key` | 空 | 设了就用 Bearer 鉴权（`/health`、`/openapi.json` 豁免）；对应环境变量 `MAKA_API_KEY` |
-| `--public-base-url` | `http://host.docker.internal:8000` | 写进 `openapi.json` 的 servers[0].url，Dify 从容器内访问桥接的真实地址 |
+| `--public-base-url` | `http://host.docker.internal:8800` | 写进 `openapi.json` 的 servers[0].url，Dify 从容器内访问桥接的真实地址 |
 | `--no-trace` | 关 | 聊天回答末尾不追加「MAKA 审计链」尾注；`/ask` 的结构化 trace 不受影响 |
 | `--warmup` | 关 | 服务前预建默认 Runtime（建图 + embedding），第一个请求不再等 |
 | `--write-openapi PATH` | — | 只生成 OpenAPI YAML 后退出 |
@@ -53,8 +53,8 @@ python scripts/serve_maka.py --host 0.0.0.0 --port 8000 --warmup
 自检（宿主机上）：
 
 ```bash
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8000/v1/models
+curl http://127.0.0.1:8800/health
+curl http://127.0.0.1:8800/v1/models
 ```
 
 ## 第 1 步：部署 Dify
@@ -82,7 +82,7 @@ Dify 中：**Settings → Model Provider → OpenAI-API-compatible**（未安装
 | Model Type | LLM |
 | Model Name | `maka@GPT-OSS-20b`（推荐；也可只写 `maka` 用默认剖面） |
 | API Key | 桥接启动时的 `--api-key`；没设就随便填一个非空值 |
-| API endpoint URL | `http://host.docker.internal:8000/v1` |
+| API endpoint URL | `http://host.docker.internal:8800/v1` |
 | Model context length | `8192` |
 | Maximum output tokens | `2048` |
 | Function calling | **不支持**（Not supported） |
@@ -103,16 +103,16 @@ Dify 中：**Settings → Model Provider → OpenAI-API-compatible**（未安装
 
 **Tools → Custom → Create Custom Tool**，二选一：
 
-- **Import from URL**：`http://host.docker.internal:8000/openapi.json`（Dify 服务端会去拉取，地址必须是容器内可达的）；
+- **Import from URL**：`http://host.docker.internal:8800/openapi.json`（Dify 服务端会去拉取，地址必须是容器内可达的）；
 - **上传本目录的 `openapi.yaml`**（若你的 Dify 不在 Docker 里，先把 YAML 里 `servers[0].url` 改成实际地址，或重新生成：
-  `python scripts/serve_maka.py --write-openapi integrations/dify/openapi.yaml --public-base-url http://你的地址:8000`）。
+  `python scripts/serve_maka.py --write-openapi integrations/dify/openapi.yaml --public-base-url http://你的地址:8800`）。
 
 鉴权选 **API Key → Bearer**，值与模型供应商的 API Key 相同。导入后可用的工具以 OpenAPI 文档的 enum 为准：17 个（`maka-nokg` 预设下注册表少 2 个知识图谱工具，为 15 个）。
 
 工具调用的请求/响应形状（与 `tests/test_server.py` 一致）：
 
 ```bash
-curl -X POST http://127.0.0.1:8000/tools/execute \
+curl -X POST http://127.0.0.1:8800/tools/execute \
   -H "Content-Type: application/json" \
   -d '{"tool": "rb_compute_values", "args": {"aggregate": "mean", "axis": 1},
        "model": "maka"}'
@@ -133,7 +133,7 @@ MAKA 的 `/retrieval` 实现了 Dify External Knowledge API 的请求/响应契�
 
 Dify 中：
 
-1. **Knowledge → External Knowledge API → Create**：API Endpoint 填 `http://host.docker.internal:8000`（Dify 会自动拼 `/retrieval`），API Key 同上；
+1. **Knowledge → External Knowledge API → Create**：API Endpoint 填 `http://host.docker.internal:8800`（Dify 会自动拼 `/retrieval`），API Key 同上；
 2. **Knowledge → Create Knowledge → Connect to External Knowledge Base**，选刚建的 API，`knowledge_id` 填 `maka-kg`（桥接忽略该字段，填什么都能通，但 Dify 侧必填）；
 3. 召回条数与阈值就是 Dify 检索设置里的 Top K / Score 阈值，原样透传给 §3.3 的检索算法（`p = min(N, max(m, ⌈αN⌉))`、`τ = μ+2σ`、`k_0` 回退全部生效）。
 
@@ -143,7 +143,7 @@ Dify 中：
 
 在 Dify 工作流里放一个 **HTTP Request** 节点：
 
-- Method `POST`，URL `http://host.docker.internal:8000/ask`
+- Method `POST`，URL `http://host.docker.internal:8800/ask`
 - Headers：`Authorization: Bearer <api-key>`、`Content-Type: application/json`
 - Body：`{"query": "{{#sys.query#}}", "model": "maka@GPT-OSS-20b", "include_trace": true}`
 
@@ -176,21 +176,21 @@ Dify 中：
 
 ```bash
 # 1. 聊天（非流式）
-curl -s http://127.0.0.1:8000/v1/chat/completions \
+curl -s http://127.0.0.1:8800/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{"model":"maka@GPT-OSS-20b","messages":[{"role":"user","content":"pair 2+17 的平均每面偏差是多少？"}]}'
 
 # 2. 流式（应看到 data: {...} 分块，最后 data: [DONE]）
-curl -N http://127.0.0.1:8000/v1/chat/completions \
+curl -N http://127.0.0.1:8800/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{"model":"maka","stream":true,"messages":[{"role":"user","content":"dry machining 有什么影响？"}]}'
 
 # 3. 工具
-curl -s http://127.0.0.1:8000/tools/execute \
+curl -s http://127.0.0.1:8800/tools/execute \
   -H "Content-Type: application/json" -d '{"tool":"decompose","args":{}}'
 
 # 4. 检索
-curl -s http://127.0.0.1:8000/retrieval \
+curl -s http://127.0.0.1:8800/retrieval \
   -H "Content-Type: application/json" \
   -d '{"knowledge_id":"maka-kg","query":"tool wear surface roughness",
        "retrieval_setting":{"top_k":3,"score_threshold":0}}'
@@ -210,14 +210,14 @@ curl -s http://127.0.0.1:8000/retrieval \
        extra_hosts: ["host.docker.internal:host-gateway"]
    ```
 
-   （编辑 `dify/docker/docker-compose.yaml`。）或者干脆把桥接地址写成宿主机的局域网 IP（`--public-base-url http://192.168.x.x:8000` 并重新生成 YAML）。
+   （编辑 `dify/docker/docker-compose.yaml`。）或者干脆把桥接地址写成宿主机的局域网 IP（`--public-base-url http://192.168.x.x:8800` 并重新生成 YAML）。
 
 2. **401 / missing or invalid bearer token。** 三处 key 必须一致：桥接的 `--api-key`、模型供应商的 API Key、自定义工具/外部知识库的 API Key。
 
 3. **聊天一直转圈或超时。** 先确认容器内可达：
 
    ```bash
-   docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:8000/health').read())"
+   docker compose exec api python -c "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:8800/health').read())"
    ```
 
 4. **流式为什么不是逐 token 出来？** MAKA 回路是同步的，`stream=true` 是**传输级流式**：答案一次算完后再分块下发（40 字符一块，最后 `data: [DONE]`）。对 Dify 前端体验与真正的 token 流没有区别。

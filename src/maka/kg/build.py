@@ -109,6 +109,27 @@ def solve_appendix_sizes(
     return cells_out, pad_out
 
 
+def load_document_markdown(key: str, appendix_cells: dict[str, int] | None = None,
+                           pad_lines: dict[str, int] | None = None) -> str:
+    """Return the Markdown of one corpus document.
+
+    Preference order:
+    1. A real-paper corpus file on disk under ``data/kg/corpus`` (hand-curated from
+       the actual reference papers); such files start with the document title and
+       are used verbatim, never regenerated.
+    2. The synthetic reconstruction from ``sources.render_markdown``, sized so the
+       aggregated graph reproduces Table 3.
+    """
+    from ..config import get_config, project_path
+    real = Path(project_path(get_config()["paths"]["kg"])) / "corpus" / f"{key}.md"
+    if real.exists():
+        md = real.read_text(encoding="utf-8").strip()
+        if md.startswith("#"):
+            return md
+    return render_markdown(DOCUMENTS[key], (appendix_cells or {}).get(key, 0),
+                           (pad_lines or {}).get(key, 0))
+
+
 def build_graph(
     appendix_cells: dict[str, int] | None = None,
     pad_lines: dict[str, int] | None = None,
@@ -129,7 +150,7 @@ def build_graph(
     next_context_id = 0
 
     for key, spec in DOCUMENTS.items():
-        md = render_markdown(spec, appendix_cells.get(key, 0), pad_lines.get(key, 0))
+        md = load_document_markdown(key, appendix_cells, pad_lines)
         b = build_document(key, md, extractor)
         builds[key] = b
 
@@ -191,10 +212,12 @@ def build_report(kg: KnowledgeGraph, builds: dict[str, DocumentBuild]) -> dict[s
 def write_corpus(out_dir: Path, appendix_cells: dict[str, int], pad_lines: dict[str, int]) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for key, spec in DOCUMENTS.items():
+    for key in DOCUMENTS:
         p = out_dir / f"{key}.md"
-        p.write_text(render_markdown(spec, appendix_cells.get(key, 0), pad_lines.get(key, 0)),
-                     encoding="utf-8")
+        # Only write if no real-paper file already exists there
+        if not p.exists():
+            md = render_markdown(DOCUMENTS[key], appendix_cells.get(key, 0), pad_lines.get(key, 0))
+            p.write_text(md, encoding="utf-8")
         paths.append(p)
     return paths
 
